@@ -26,6 +26,10 @@ export class NotificationService {
     });
   }
 
+  isConfigured() {
+    return Boolean(this.config.get<string>("EMAIL_USERNAME"));
+  }
+
   async send(email: string | string[], subject: string, message: string) {
     const username = this.config.get<string>("EMAIL_USERNAME");
     const recipients = Array.isArray(email) ? email.filter(Boolean) : [email].filter(Boolean);

@@ -56,7 +56,8 @@ khai; không commit hoặc đưa bí mật vào biến frontend.
 nội bộ nên `DATABASE_SSL=false`; database ngoài cần cấu hình topology/TLS riêng.
 
 Luồng truy cập: trình duyệt HTTPS → ingress host → `127.0.0.1:8080` → Nginx
-web → API. Chỉ web publish cổng và bind loopback. API/PostgreSQL không publish
+web → API. Chỉ web publish cổng và bind loopback (`WEB_BIND`, mặc định
+`127.0.0.1`; ingress ở máy khác xem [deployment-vps-sdh.md](deployment-vps-sdh.md)). API/PostgreSQL không publish
 cổng host; production không chạy pgAdmin.
 
 Ví dụ location trong virtual host HTTPS Nginx trên host (domain/chứng chỉ do

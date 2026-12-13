@@ -55,7 +55,7 @@ describe("Security fixes with real Passport sessions", () => {
     },
   };
   const auth = new AuthService({ findById: async () => publicUser() } as any, studentsRepo, {} as any, {} as any);
-  const students = new StudentsService(studentsRepo, { send } as any, {} as any, {} as any);
+  const students = new StudentsService(studentsRepo, { send, isConfigured: () => true } as any, {} as any, {} as any);
   const staffModel: any = { findByPk: async () => ({ ...staffData, update: async function (values: any) {
     Object.assign(staffData, { ...values, sessionVersion: staffData.sessionVersion + 1 });
     Object.assign(this, staffData);

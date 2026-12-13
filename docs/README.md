@@ -2,6 +2,7 @@
 
 - [README chính và chạy development](../README.md)
 - [Cấu trúc repository, triển khai production và rollback](deployment.md)
+- [Triển khai lên VPS CITAD (Docker rootless, qua jumpserver/reverse proxy)](deployment-vps-sdh.md)
 - [Phân quyền theo hồ sơ làm việc](working-profiles-permission-tree.md)
 - [Nhập điểm từ Excel](gradebook-excel-import.md)
 - [Danh sách thi và phân công](exam-arrangements.md)

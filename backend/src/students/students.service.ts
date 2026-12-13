@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/sequelize";
 import bcrypt from "bcrypt";
 import crypto from "node:crypto";
@@ -25,6 +25,10 @@ export class StudentsService {
   }
 
   async forgotPassword(email: string, baseUrl: string) {
+    // Kiểm tra trước khi tra cứu email để phản hồi không tiết lộ tài khoản có tồn tại hay không.
+    if (!this.notifications.isConfigured()) {
+      throw new ServiceUnavailableException("Hệ thống chưa cấu hình gửi email. Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.");
+    }
     const student = await this.students.findByEmail(email);
     if (!student) {
       return { status: "success", message: "Nếu email tồn tại trong hệ thống, mã đặt lại mật khẩu đã được gửi qua email" };
