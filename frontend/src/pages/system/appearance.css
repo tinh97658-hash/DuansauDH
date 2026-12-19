@@ -1,10 +1,13 @@
-.appearance-settings { width: 680px; max-width: 100%; padding: 20px; align-self: center; }
-.appearance-settings h1 { margin: 0 0 8px; font-size: 20px; }
-.appearance-settings h2 { margin: 0 0 10px; font-size: 15px; }
-.appearance-settings > p { line-height: 1.6; }
+.appearance-settings { width: 760px; max-width: 100%; padding: 20px 24px; align-self: center; border-radius: var(--control-radius, 4px); }
+.appearance-settings h1 { margin: 0 0 6px; font-size: 18px; }
+.appearance-settings h2 { margin: 0 0 10px; font-size: 14px; }
+.appearance-settings #font-size-label { font-size: calc(13px * var(--app-text-scale, 1)); font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.appearance-settings .MuiFormGroup-root { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 4px 12px; width: 100%; }
+.appearance-settings .MuiFormControl-root { width: 100%; }
+.appearance-settings > p { line-height: 1.6; color: var(--text-secondary); }
 .appearance-preview { margin: 16px 0; min-width: 0; }
-.appearance-preview-scroll { width: 100%; overflow: auto; border: 1px solid var(--table-border-color); }
+.appearance-preview-scroll { width: 100%; overflow: auto; border: 1px solid var(--border-light, #CBD5E1); border-radius: var(--table-radius, 0px); }
 .appearance-preview table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .appearance-preview :is(td, th) { overflow-wrap: anywhere; white-space: normal; vertical-align: top; }
-.appearance-note { margin: 16px 0 0; color: var(--text-secondary); }
+.appearance-note { margin: 16px 0 0; color: var(--text-secondary); font-size: 12px; }
 @media (max-width: 600px) { .appearance-settings { padding: 14px; } }

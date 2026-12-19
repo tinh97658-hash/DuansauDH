@@ -131,9 +131,9 @@ export default function AdmissionScores() {
       {loading && <Box sx={{ textAlign: "center", p: 2 }}><CircularProgress size={28} /></Box>}
       {!rounds.length && !loading && <Alert severity="info" sx={{ borderRadius: "4px" }}>Tạo đợt tại Hệ thống → Năm và đợt tuyển sinh, sau đó chọn đợt để nhập điểm ngưỡng và xét tuyển.</Alert>}
       {data && <>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: "6px", borderColor: "#D7E4EE" }}>
+        <Paper variant="outlined" sx={{ p: 2, borderRadius: "var(--control-radius, 4px)", borderColor: "var(--border-light, #CBD5E1)" }}>
           <Typography fontWeight={700} mb={1}>Điểm ngưỡng từng ngành — {data.round.name}</Typography>
-          <TableContainer sx={{ border: "1px solid #D7E4EE", borderRadius: "6px" }}><Table size="small"><TableHead><TableRow sx={{ bgcolor: "#EDF4FA", "& th": { fontWeight: 700, color: "#111" } }}><TableCell>Ngành</TableCell><TableCell>Chuyên ngành</TableCell><TableCell>Điểm ngưỡng (0–20)</TableCell></TableRow></TableHead><TableBody>
+          <TableContainer sx={{ border: "1px solid var(--table-border-color, #94A6B8)", borderRadius: 0, maxHeight: 320, overflowY: "auto" }}><Table size="small" stickyHeader><TableHead><TableRow sx={{ bgcolor: "var(--table-header-bg, #E8F0F7)", "& th": { fontWeight: 700, color: "var(--text-primary, #102333)" } }}><TableCell>Ngành</TableCell><TableCell>Chuyên ngành</TableCell><TableCell>Điểm ngưỡng (0–20)</TableCell></TableRow></TableHead><TableBody>
             {majors.map((major) => <TableRow key={major.id} hover sx={{ "&:hover": { bgcolor: "#F5FAFE!important" }, "& td": { borderColor: "#E2EBF2" } }}><TableCell>{major.discipline?.name || "—"}</TableCell><TableCell>{major.name}</TableCell><TableCell>
               {admin ? <TextField size="small" type="text" value={thresholdDrafts[major.id] ?? data.round.majorThresholds?.find((entry) => entry.majorId === major.id)?.cutoff ?? ""}
                 disabled={saving || workflowBusy || loading} inputProps={{ inputMode: "decimal", "aria-label": `Điểm ngưỡng ${major.name}` }}
@@ -152,7 +152,7 @@ export default function AdmissionScores() {
                 : data.round.majorThresholds?.find((entry) => entry.majorId === major.id)?.cutoff ?? "Chưa nhập"}
             </TableCell></TableRow>)}
           </TableBody></Table></TableContainer>
-          {admin && <Button sx={{ mt: 1.5, borderRadius: "4px", bgcolor: "#0788B8", "&:hover": { bgcolor: "#056A8F" } }} variant="contained" disabled={!thresholdsDirty || saving || workflowBusy || loading || scoresDirty} onClick={saveMajorThresholds}>Lưu điểm ngưỡng các ngành</Button>}
+          {admin && <Button sx={{ mt: 1.5, borderRadius: "4px", bgcolor: "#00658A", "&:hover": { bgcolor: "#056A8F" } }} variant="contained" disabled={!thresholdsDirty || saving || workflowBusy || loading || scoresDirty} onClick={saveMajorThresholds}>Lưu điểm ngưỡng các ngành</Button>}
           {thresholdsDirty && <Alert severity="warning" sx={{ mt: 1, borderRadius: "4px" }}>Điểm ngưỡng đang sửa chưa lưu.{scoresDirty ? " Lưu điểm hồ sơ trước, sau đó lưu điểm ngưỡng các ngành." : " Lưu điểm ngưỡng trước khi xét tuyển."}</Alert>}
         </Paper>
         <Stack direction="row" gap={1} flexWrap="wrap">
@@ -178,9 +178,9 @@ export default function AdmissionScores() {
             label="Hiển thị cả hồ sơ cũ (đã duyệt)"
             control={<Switch checked={showOldRecords} disabled={loading || saving || workflowBusy}
               onChange={(event) => { setShowOldRecords(event.target.checked); setFilter("all"); }} inputProps={{ role: "switch", "aria-label": "Hiển thị cả hồ sơ cũ (đã duyệt)" }}
-              sx={{ "& .MuiSwitch-switchBase": { color: "#c62828" }, "& .MuiSwitch-track": { backgroundColor: "#c62828", opacity: 0.45 },
-                "& .MuiSwitch-switchBase.Mui-checked": { color: "#16803c" },
-                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "#16803c", opacity: 0.5 } }} />} />} />
+              sx={{ "& .MuiSwitch-switchBase": { color: "#64748B" }, "& .MuiSwitch-track": { backgroundColor: "#94A3B8", opacity: 0.6 },
+                "& .MuiSwitch-switchBase.Mui-checked": { color: "var(--primary, #00658A)" },
+                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { backgroundColor: "var(--primary, #00658A)", opacity: 0.5 } }} />} />} />
       </>}
     </Stack>
     <ConfirmDialog

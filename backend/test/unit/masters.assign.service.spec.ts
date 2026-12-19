@@ -302,15 +302,19 @@ describe("MastersService assignment lists", () => {
     ]);
   });
 
-  it("includes admission tuition data in both class list and detail", async () => {
+  it("minimizes admission PII in class list and includes admission tuition data in class detail", async () => {
     const { service, classGroups } = buildService();
     classGroups.findAll.mockResolvedValue([]);
     classGroups.findOne.mockResolvedValue({ get: () => ({ id: "g1", members: [] }) });
     await service.listClassGroups(); await service.getClassGroup("g1");
-    for (const call of [classGroups.findAll.mock.calls[0][0], classGroups.findOne.mock.calls[0][0]]) {
-      const members = (call as any).include.find((item: any) => item.as === "members");
-      expect(members.include.find((item: any) => item.as === "admissionRecord").attributes).toEqual(expect.arrayContaining(["extraData", "note"]));
-    }
+    const listMembers = (classGroups.findAll.mock.calls[0][0] as any).include.find((item: any) => item.as === "members");
+    const listAttrs = listMembers.include.find((item: any) => item.as === "admissionRecord").attributes;
+    expect(listAttrs).toEqual(expect.arrayContaining(["id", "code", "fullName", "gender", "note"]));
+    expect(listAttrs).not.toEqual(expect.arrayContaining(["extraData"]));
+
+    const detailMembers = (classGroups.findOne.mock.calls[0][0] as any).include.find((item: any) => item.as === "members");
+    const detailAttrs = detailMembers.include.find((item: any) => item.as === "admissionRecord").attributes;
+    expect(detailAttrs).toEqual(expect.arrayContaining(["extraData", "note"]));
   });
 });
 

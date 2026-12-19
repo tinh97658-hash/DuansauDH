@@ -4,12 +4,13 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
-  Alert, Box, Button, Checkbox, Chip, CircularProgress,
-  FormControl, FormControlLabel, IconButton, MenuItem, Paper, Select, Stack,
+  Alert, Box, Button, Checkbox, Chip,
+  FormControl, FormControlLabel, IconButton, MenuItem, Paper, Select, Skeleton, Stack,
   Switch, TableBody, TableCell, TableContainer, TableRow, TextField,
   Tooltip, Typography, ListSubheader,
 } from "@mui/material";
-import { PencilSquareIcon, PlusIcon, TrashIcon } from "./AppIcons";
+import { ArrowUpTrayIcon, PencilSquareIcon, PlusIcon, TrashIcon } from "./AppIcons";
+import CatalogImportDialog from "./CatalogImportDialog";
 import { API_BASE_URL } from "../config/http";
 import FeatureLayout from "./FeatureLayout";
 import PageExportBoundary from "./PageExportBoundary";
@@ -57,7 +58,7 @@ const compactControlSx = {
     fontWeight: 500,
     "& fieldset": { borderColor: "#c5d1db" },
     "&:hover fieldset": { borderColor: "#8fa6b9" },
-    "&.Mui-focused fieldset": { borderColor: "var(--primary, #0788B8)", borderWidth: "1.5px" },
+    "&.Mui-focused fieldset": { borderColor: "var(--primary, #00658A)", borderWidth: "1.5px" },
   },
   "& .MuiOutlinedInput-input": {
     height: "auto",
@@ -122,6 +123,7 @@ const CatalogManager = ({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(buildEmptyForm(parent, fields, sortable, activeField));
   const [saving, setSaving] = useState(false);
@@ -414,41 +416,63 @@ const CatalogManager = ({
         sx={{
           p: 1.5,
           mb: 1.5,
-          bgcolor: "#FFF",
-          borderColor: "#C6D5E1",
-          borderRadius: "10px",
-          boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+          bgcolor: "var(--surface-bg, #FFFFFF)",
+          borderColor: "var(--border-light, #CBD5E1)",
+          borderRadius: "var(--control-radius, 4px)",
+          boxShadow: "none",
         }}
       >
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} useFlexGap alignItems="flex-end" sx={{ flexWrap: "wrap" }}>
           <FilterSearchField
-            placeholder={showCode ? `Tìm theo ${codeLabel.toLowerCase()} hoặc tên...` : "Tìm theo tên..."}
+            placeholder={showCode ? `Tìm theo ${codeLabel.toLowerCase()} hoặc ${nameLabel.toLowerCase()}...` : `Tìm theo ${nameLabel.toLowerCase()}...`}
             value={search}
             onChange={(event) => { setSearch(event.target.value); setPage(0); }}
-            sx={{ minWidth: { xs: 0, sm: 280 }, width: { xs: "100%", sm: "auto" }, flexGrow: 1 }}
+            sx={{ minWidth: { xs: 0, sm: 240 }, maxWidth: { sm: 420 }, width: { xs: "100%", sm: "auto" }, flexGrow: 1 }}
           />
-          {isAdmin && (
-            <Button
-              variant="contained"
-              startIcon={<PlusIcon />}
-              onClick={openAdd}
-              sx={{
-                height: 40,
-                px: 2,
-                width: { xs: "100%", sm: 190 },
-                flexShrink: 0,
-                bgcolor: "#0788B8",
-                borderRadius: "4px",
-                boxShadow: "none",
-                textTransform: "none",
-                fontWeight: 700,
-                "&:hover": { bgcolor: "#056A8F", boxShadow: "none" },
-              }}
-            >
-              {addButtonLabel || "Thêm mới"}
-            </Button>
-          )}
-          <InlineReportExport />
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, ml: { sm: "auto" }, flexWrap: "wrap", width: { xs: "100%", sm: "auto" } }}>
+            {isAdmin && (
+              <>
+                <Button
+                  variant="outlined"
+                  startIcon={<ArrowUpTrayIcon />}
+                  onClick={() => setImportOpen(true)}
+                  sx={{
+                    height: 36,
+                    px: 1.75,
+                    width: { xs: "100%", sm: "auto" },
+                    flexShrink: 0,
+                    borderRadius: "var(--control-radius, 4px)",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Import Excel
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<PlusIcon />}
+                  onClick={openAdd}
+                  sx={{
+                    height: 36,
+                    px: 2,
+                    width: { xs: "100%", sm: "auto" },
+                    flexShrink: 0,
+                    bgcolor: "var(--primary, #00658A)",
+                    borderRadius: "var(--control-radius, 4px)",
+                    boxShadow: "none",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    "&:hover": { bgcolor: "var(--primary-dark, #004D6B)", boxShadow: "none" },
+                  }}
+                >
+                  {addButtonLabel || "Thêm mới"}
+                </Button>
+              </>
+            )}
+            <InlineReportExport />
+          </Box>
         </Stack>
       </Paper>
 
@@ -458,7 +482,13 @@ const CatalogManager = ({
         <ResizableTable key={columnStorageKey} columns={columns} storageKey={columnStorageKey} aria-label={title}>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={colSpan} align="center" sx={{ py: 4 }}><CircularProgress size={28} /></TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`} aria-busy="true">
+                  {columns.map((col) => (
+                    <TableCell key={col.key}><Skeleton variant="text" height={20} width={col.key === "index" ? 24 : "80%"} /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={colSpan} align="center" sx={{ py: 4, color: "text.secondary" }}>Chưa có dữ liệu.</TableCell></TableRow>
             ) : visibleRows.map((row, index) => (
@@ -499,7 +529,7 @@ const CatalogManager = ({
                 {showActions && (
                   <TableCell align="center" onDoubleClick={(event) => event.stopPropagation()}>
                     {showEditAction && <Tooltip title={inlineEdit ? "" : "Sửa"}><IconButton aria-label="Sửa" size="small" color="primary" onClick={inlineEdit ? undefined : () => openEdit(row)} onDoubleClick={inlineEdit ? () => openEdit(row) : undefined}><PencilSquareIcon fontSize="small" /></IconButton></Tooltip>}
-                    {showDeleteAction && <Tooltip title="Xóa"><IconButton size="small" color="error" onClick={() => setDeleting(row)}><TrashIcon fontSize="small" /></IconButton></Tooltip>}
+                    {showDeleteAction && <Tooltip title="Xóa"><IconButton aria-label="Xóa" size="small" color="error" onClick={() => setDeleting(row)}><TrashIcon fontSize="small" /></IconButton></Tooltip>}
                   </TableCell>
                 )}
               </TableRow>
@@ -511,6 +541,27 @@ const CatalogManager = ({
         pageSizeOptions={[25, 50, 100]}
         onPageChange={setPage}
         onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} />
+
+      <CatalogImportDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title={title}
+        itemName={itemName}
+        apiBase={apiBase}
+        showCode={showCode}
+        codeLabel={codeLabel}
+        nameLabel={nameLabel}
+        splitPersonName={splitPersonName}
+        activeField={activeField}
+        parent={parent}
+        parentOptions={options}
+        fields={fields}
+        fieldOptions={fieldOptions}
+        sortable={sortable}
+        existingRows={rows}
+        validate={validate}
+        onImported={load}
+      />
 
       <AppDialog
         open={dialogOpen}

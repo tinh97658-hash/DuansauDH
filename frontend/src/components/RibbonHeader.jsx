@@ -45,8 +45,8 @@ export const ribbons = {
       action("Nhật ký thao tác", "/system/audit-logs", ClockIcon, "var(--icon-primary)", { permissions: ["audit.view"] }),
     ]),
     group("THÔNG TIN", [
-      action("Thông tin về đơn vị", "/system/unit-info", InformationCircleIcon, "var(--icon-primary)"),
-      action("License", "/system/license", CheckBadgeIcon, "var(--icon-blue)"),
+      action("Thông tin về đơn vị", "/system/unit-info", InformationCircleIcon, "var(--icon-primary)", { stub: true }),
+      action("License", "/system/license", CheckBadgeIcon, "var(--icon-blue)", { stub: true }),
       action("Đổi mật khẩu", "/system/change-password", UserCircleIcon, "var(--icon-purple)"),
       action("Thoát chương trình", null, ArrowRightStartOnRectangleIcon, "var(--icon-primary)", { action: "logout" }),
     ]),
@@ -68,14 +68,14 @@ export const ribbons = {
       action("Trình độ đào tạo", "/system/training-levels", TrophyIcon, "var(--icon-purple)", { permissions: ["catalog.view"] }),
       action("Trạng thái học", "/system/study-statuses", CheckCircleIcon, "var(--icon-teal)", { permissions: ["catalog.view"] }),
       action("Bổ sung kiến thức", "/system/bridge-knowledge", ClipboardDocumentCheckIcon, "var(--icon-primary)", { permissions: ["catalog.view"] }),
-      action("Check Update", "/system/check-update", ArrowDownOnSquareIcon, "var(--icon-neutral)"),
+      action("Check Update", "/system/check-update", ArrowDownOnSquareIcon, "var(--icon-neutral)", { stub: true }),
     ]),
   ],
   plan: [
     group("KẾ HOẠCH KHÓA MỚI", [
       action("Kế hoạch đào tạo", "/plan/training-plan", CalendarDaysIcon, "var(--icon-primary)", { permissions: ["plan.view"] }),
-      action("Chỉ tiêu xét tuyển", "/plan/admission-targets", AdjustmentsHorizontalIcon, "var(--icon-warning)", { permissions: ["admission.view"] }),
-      action("Khoản thu đầu năm", "/plan/annual-fees", BanknotesIcon, "var(--icon-teal)", { permissions: ["plan.view"] }),
+      action("Chỉ tiêu xét tuyển", "/plan/admission-targets", AdjustmentsHorizontalIcon, "var(--icon-warning)", { permissions: ["admission.view"], stub: true }),
+      action("Khoản thu đầu năm", "/plan/annual-fees", BanknotesIcon, "var(--icon-teal)", { permissions: ["plan.view"], stub: true }),
       action("Nhập hồ sơ tuyển sinh", "/plan/admission-records", ArrowUpTrayIcon, "var(--icon-purple)", { permissions: ["admission.view"] }),
     ]),
   ],
@@ -100,45 +100,45 @@ export const ribbons = {
       action("Tổng hợp điểm của lớp", "/reports/class-score-summary", DocumentChartBarIcon, "var(--icon-teal)", { permissions: ["reports.view"] }),
     ]),
     group("THỦ TỤC ĐẦU RA", [
-      action("Tạo đợt thi English", "/masters/english-exam", CalendarIcon, "var(--icon-primary)", { permissions: ["masters.view"] }),
-      action("Điểm thi English", "/masters/english-scores", DocumentCheckIcon, "var(--icon-warning)", { permissions: ["masters.view"] }),
-      action("Đăng ký đạt chuẩn ngoại ngữ", "/masters/english-certification", LanguageIcon, "var(--icon-teal)", { permissions: ["masters.view"] }),
-      action("Bảo vệ tốt nghiệp", "/masters/final-defense", ScaleIcon, "var(--icon-purple)", { permissions: ["masters.view"] }),
-      action("Hồ sơ tốt nghiệp", "/masters/graduation-docs", FolderOpenIcon, "var(--icon-primary)", { permissions: ["masters.view"] }),
+      action("Tạo đợt thi English", "/masters/english-exam", CalendarIcon, "var(--icon-primary)", { permissions: ["masters.view"], stub: true }),
+      action("Điểm thi English", "/masters/english-scores", DocumentCheckIcon, "var(--icon-warning)", { permissions: ["masters.view"], stub: true }),
+      action("Đăng ký đạt chuẩn ngoại ngữ", "/masters/english-certification", LanguageIcon, "var(--icon-teal)", { permissions: ["masters.view"], stub: true }),
+      action("Bảo vệ tốt nghiệp", "/masters/final-defense", ScaleIcon, "var(--icon-purple)", { permissions: ["masters.view"], stub: true }),
+      action("Hồ sơ tốt nghiệp", "/masters/graduation-docs", FolderOpenIcon, "var(--icon-primary)", { permissions: ["masters.view"], stub: true }),
     ]),
   ],
   doctoral: [
     group("ĐÀO TẠO", [
-      action("Điểm đầu vào TS", "/doctoral/admission-scores", ChartBarIcon, "var(--icon-warning)", { permissions: ["doctoral.view"] }),
-      action("Tạo nhóm học phần TS", "/doctoral/create-class-groups", UserPlusIcon, "var(--icon-teal)", { permissions: ["doctoral.view"] }),
-      action("Phân nhóm học phần TS", "/doctoral/assign-class-groups", UserGroupIcon, "var(--icon-olive)", { permissions: ["doctoral.view"] }),
-      action("Xét tư cách thi hết môn", "/doctoral/exam-eligibility", ClipboardDocumentCheckIcon, "var(--icon-primary)", { permissions: ["doctoral.view"] }),
-      action("ĐIỂM THI", "/doctoral/exam-scores", DocumentCheckIcon, "var(--icon-rose)", { permissions: ["doctoral.view"] }),
-      action("Danh sách thi, điểm thi", "/doctoral/exam-lists", ClipboardDocumentListIcon, "var(--icon-primary)", { permissions: ["doctoral.view"] }),
+      action("Điểm đầu vào TS", "/doctoral/admission-scores", ChartBarIcon, "var(--icon-warning)", { permissions: ["doctoral.view"], stub: true }),
+      action("Tạo nhóm học phần TS", "/doctoral/create-class-groups", UserPlusIcon, "var(--icon-teal)", { permissions: ["doctoral.view"], stub: true }),
+      action("Phân nhóm học phần TS", "/doctoral/assign-class-groups", UserGroupIcon, "var(--icon-olive)", { permissions: ["doctoral.view"], stub: true }),
+      action("Xét tư cách thi hết môn", "/doctoral/exam-eligibility", ClipboardDocumentCheckIcon, "var(--icon-primary)", { permissions: ["doctoral.view"], stub: true }),
+      action("ĐIỂM THI", "/doctoral/exam-scores", DocumentCheckIcon, "var(--icon-rose)", { permissions: ["doctoral.view"], stub: true }),
+      action("Danh sách thi, điểm thi", "/doctoral/exam-lists", ClipboardDocumentListIcon, "var(--icon-primary)", { permissions: ["doctoral.view"], stub: true }),
     ]),
     group("TIỂU LUẬN, HỘI THẢO VÀ BẢO VỆ", [
-      action("Tổng quan, chuyên đề", "/doctoral/overview-topics", BookOpenIcon, "var(--icon-primary)", { permissions: ["doctoral.view"] }),
-      action("Hội thảo cấp trường", "/doctoral/university-workshops", UsersIcon, "var(--icon-warning)", { permissions: ["doctoral.view"] }),
-      action("Bảo vệ cấp cơ sở", "/doctoral/faculty-defense", BuildingLibraryIcon, "var(--icon-teal)", { permissions: ["doctoral.view"] }),
-      action("Phản biện kín 2 người", "/doctoral/closed-review", LockClosedIcon, "var(--icon-purple)", { permissions: ["doctoral.view"] }),
-      action("Bảo vệ cấp trường", "/doctoral/university-defense", AcademicCapIcon, "var(--icon-primary)", { permissions: ["doctoral.view"] }),
-      action("Hồ sơ tốt nghiệp", "/doctoral/graduation-docs", FolderOpenIcon, "var(--icon-rose)", { permissions: ["doctoral.view"] }),
+      action("Tổng quan, chuyên đề", "/doctoral/overview-topics", BookOpenIcon, "var(--icon-primary)", { permissions: ["doctoral.view"], stub: true }),
+      action("Hội thảo cấp trường", "/doctoral/university-workshops", UsersIcon, "var(--icon-warning)", { permissions: ["doctoral.view"], stub: true }),
+      action("Bảo vệ cấp cơ sở", "/doctoral/faculty-defense", BuildingLibraryIcon, "var(--icon-teal)", { permissions: ["doctoral.view"], stub: true }),
+      action("Phản biện kín 2 người", "/doctoral/closed-review", LockClosedIcon, "var(--icon-purple)", { permissions: ["doctoral.view"], stub: true }),
+      action("Bảo vệ cấp trường", "/doctoral/university-defense", AcademicCapIcon, "var(--icon-primary)", { permissions: ["doctoral.view"], stub: true }),
+      action("Hồ sơ tốt nghiệp", "/doctoral/graduation-docs", FolderOpenIcon, "var(--icon-rose)", { permissions: ["doctoral.view"], stub: true }),
     ]),
   ],
   reports: [
     group("BÁO CÁO CHUNG", [
       action("Thanh toán giảng viên", "/reports/lecturer-payments", TableCellsIcon, "var(--icon-teal)", { permissions: ["reports.view"] }),
-      action("Danh sách lớp", "/reports/class-lists", UsersIcon, "var(--icon-primary)", { permissions: ["reports.view"] }),
-      action("Bảng điểm môn học", "/reports/course-scores", TableCellsIcon, "var(--icon-warning)", { permissions: ["reports.view"] }),
-      action("Báo cáo gửi Bộ", "/reports/ministerial-report", PaperAirplaneIcon, "var(--icon-purple)", { permissions: ["reports.view"] }),
+      action("Danh sách lớp", "/reports/class-lists", UsersIcon, "var(--icon-primary)", { permissions: ["reports.view"], stub: true }),
+      action("Bảng điểm môn học", "/reports/course-scores", TableCellsIcon, "var(--icon-warning)", { permissions: ["reports.view"], stub: true }),
+      action("Báo cáo gửi Bộ", "/reports/ministerial-report", PaperAirplaneIcon, "var(--icon-purple)", { permissions: ["reports.view"], stub: true }),
     ]),
     group("BẢNG ĐIỂM TẠM THỜI", [
-      action("Bảng điểm Thạc sĩ", "/reports/temp-score-masters", TableCellsIcon, "var(--icon-olive)", { permissions: ["reports.view"] }),
-      action("Bảng điểm Tiến sĩ", "/reports/temp-score-doctoral", TableCellsIcon, "var(--icon-rose)", { permissions: ["reports.view"] }),
+      action("Bảng điểm Thạc sĩ", "/reports/temp-score-masters", TableCellsIcon, "var(--icon-olive)", { permissions: ["reports.view"], stub: true }),
+      action("Bảng điểm Tiến sĩ", "/reports/temp-score-doctoral", TableCellsIcon, "var(--icon-rose)", { permissions: ["reports.view"], stub: true }),
     ]),
     group("PHỤ LỤC VĂN BẰNG", [
-      action("Phụ lục văn bằng Thạc sĩ", "/reports/diploma-appendix-masters", DocumentPlusIcon, "var(--icon-primary)", { permissions: ["reports.view"] }),
-      action("Phụ lục văn bằng Tiến sĩ", "/reports/diploma-appendix-doctoral", DocumentPlusIcon, "var(--icon-primary)", { permissions: ["reports.view"] }),
+      action("Phụ lục văn bằng Thạc sĩ", "/reports/diploma-appendix-masters", DocumentPlusIcon, "var(--icon-primary)", { permissions: ["reports.view"], stub: true }),
+      action("Phụ lục văn bằng Tiến sĩ", "/reports/diploma-appendix-doctoral", DocumentPlusIcon, "var(--icon-primary)", { permissions: ["reports.view"], stub: true }),
     ]),
   ],
 };
@@ -334,7 +334,7 @@ const RibbonHeader = () => {
   const hasPermission = (permission) => access
     ? (access.permissions || []).includes(permission)
     : false;
-  const canSee = (item) => (!item.roles || item.roles.includes(role)) && (!item.permissions || item.permissions.every(hasPermission)) && (!item.anyPermissions || item.anyPermissions.some(hasPermission))
+  const canSee = (item) => !item.stub && (!item.roles || item.roles.includes(role)) && (!item.permissions || item.permissions.every(hasPermission)) && (!item.anyPermissions || item.anyPermissions.some(hasPermission))
     && (!access?.routeCatalog||!item.permissions||hasPermission(routeViewCode(item.route)));
   const visibleTabs = tabs.filter(([id]) => ribbons[id].some(section => section.actions.some(canSee)));
   const selectedTab = activeTab === null ? null : visibleTabs.some(([id]) => id === activeTab) ? activeTab : visibleTabs[0]?.[0];
@@ -373,6 +373,8 @@ const RibbonHeader = () => {
   const runAction = async (item) => {
     if (item.action === "logout" && loggingOut) return;
     if (item.action !== "logout") {
+      setMenuOpen(false);
+      setSearchQuery("");
       return navigate(item.route);
     }
     if (!await confirmLeave()) return;
@@ -414,6 +416,8 @@ const RibbonHeader = () => {
               <button
                 type="button"
                 className="ribbon-font-trigger"
+                data-dropdown-min-width={Math.round(210 * (appearance.fontSize / 100))}
+                data-dropdown-align="right"
                 aria-label={`Cỡ chữ giao diện: ${appearance.fontSize}%`}
                 aria-haspopup="menu"
                 aria-expanded={Boolean(fontMenuAnchor)}
@@ -486,7 +490,7 @@ const RibbonHeader = () => {
       >
         <Bars3Icon /><span>Menu</span>
       </button>}
-      {menuOpen && !desktop && <div className="ribbon-menu-backdrop" aria-hidden="true" onClick={closeMenu} />}
+      {menuOpen && <div className="ribbon-menu-backdrop" aria-hidden="true" onClick={closeMenu} />}
       <aside id="ribbon-sidebar" ref={sidebarRef} className={`ribbon-sidebar${menuOpen ? ' is-expanded' : ' is-compact'}`} aria-label="Menu chức năng" hidden={!desktop && !menuOpen}
         onClickCapture={event => {
           if (menuOpen || event.target.closest('.ribbon-footer-logout, .ribbon-menu-tab')) return;

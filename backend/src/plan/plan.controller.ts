@@ -5,6 +5,7 @@ import { CurrentUser } from "../common/auth-user.js";
 import { RequirePermissions } from "../common/permissions.decorator.js";
 import { PermissionsGuard } from "../common/permissions.guard.js";
 import {
+  BulkImportAdmissionRecordsDto,
   CreateAdmissionRecordDto, CreateClassDto, CreateCurriculumDto, CreateLearningResultDto, CreateSharedSubjectsDto, CreateSubjectDto,
   CreateSubjectFromExistingDto,
   DecideMajorTransferDto, DecideRecognitionDto, ProposeRecognitionsDto, RequestMajorTransferDto, UpdateSubjectRecognitionDto,
@@ -91,6 +92,12 @@ export class PlanController {
   @Get("admission-records/:id") @RequirePermissions("admission.view")
   getAdmissionRecord(@Param("id") id: string) {
     return this.plan.getAdmissionRecord(id);
+  }
+
+  @Post("admission-records/bulk-import")
+  @RequirePermissions("admission.manage")
+  bulkImportAdmissionRecords(@Body() dto: BulkImportAdmissionRecordsDto) {
+    return this.plan.bulkImportAdmissionRecords(dto);
   }
 
   @Post("admission-records")

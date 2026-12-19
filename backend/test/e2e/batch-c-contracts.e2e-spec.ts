@@ -72,9 +72,9 @@ describe("Batch C domain authorization with real HTTP guards", () => {
     user = null;await request(app.getHttpServer()).get("/system/" + route).expect(401);
     expect(calls).not.toHaveBeenCalled();expect(rooms).not.toHaveBeenCalled();
   });
-  it("preserves authenticated Student catalog access, denying protected domains and expanded rooms", async () => {
+  it("denies authenticated Student access to Staff-guarded catalog and planning domains", async () => {
     user = Object.create(Student.prototype);
-    for (const route of catalogs) await request(app.getHttpServer()).get("/system/" + route).expect(200);
+    for (const route of catalogs) await request(app.getHttpServer()).get("/system/" + route).expect(403);
     await request(app.getHttpServer()).get("/system/rooms?includeInactive=true").expect(403);
     await request(app.getHttpServer()).get("/plan/admission-records").expect(403);
   });

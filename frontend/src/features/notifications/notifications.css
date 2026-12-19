@@ -9,6 +9,8 @@
 .notification-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .notification-heading>span { color: var(--text-secondary,#626c78); }
 .notification-heading button { margin-left: auto; font-size: 11px; }
+.notification-heading .notification-close { margin-left: 4px; width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--control-radius, 4px); color: var(--text-secondary, #354959); font-size: 18px; line-height: 1; }
+.notification-heading .notification-close:hover { background: var(--muted-surface, #f1f5f9); color: var(--text-primary, #102333); }
 .notification-inbox button { border: 0; background: transparent; color: var(--primary,#087c9c); cursor: pointer; }
 .notification-inbox button:disabled { opacity: .5; cursor: default; }
 .notification-inbox button:focus-visible, .notification-bell:focus-visible { outline: 2px solid var(--primary,#087c9c); outline-offset: -2px; }

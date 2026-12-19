@@ -201,6 +201,67 @@ export class CreateAdmissionRecordDto {
   @IsOptional() extraData?: Record<string, any>;
 }
 
+export class BulkImportAdmissionRecordRowDto {
+  @IsOptional() @IsInt() @Min(1) rowNumber?: number;
+  @IsOptional() @IsString() @MaxLength(50) @Transform(trimUpper) code?: string;
+  @IsOptional() @IsString() lastName?: string;
+  @IsOptional() @IsString() firstName?: string;
+  @IsString() @Transform(trim) fullName!: string;
+  @IsOptional() @IsString() dob?: string;
+  @IsOptional() @IsString() @Matches(/^(?:[0-9]{9,13})?$/, { message: "CMND/CCCD nếu nhập phải gồm từ 9 đến 13 chữ số" }) idCard?: string;
+  @IsOptional() @IsString() gender?: string;
+  @IsOptional() @IsString() email?: string;
+  @IsOptional() @IsString() @Matches(/^(?:[0-9]{10,11})?$/, { message: "Số điện thoại nếu nhập phải gồm 10 hoặc 11 chữ số" }) phone?: string;
+  @IsOptional() @IsString() pob?: string;
+  @IsOptional() @IsString() receiptType?: string;
+  @IsOptional() @IsString() profileCategory?: string;
+  @IsOptional() @IsString() admissionDate?: string;
+  @IsOptional() @IsString() photo?: string;
+
+  @IsOptional() @IsBoolean() isExemptForeignLanguage?: boolean;
+  @IsOptional() @IsString() trainingModeGroup?: string;
+  @IsOptional() @Transform(({ value }) => normalizeTrainingLevel(value)) @IsIn(["Thạc sĩ", "Tiến sĩ"]) trainingLevel?: string;
+  @IsOptional() @IsUUID() trainingModeId?: string;
+  @IsOptional() @IsString() trainingModeName?: string;
+  @IsUUID() majorId!: string;
+  @IsOptional() @IsString() majorName?: string;
+  @IsOptional() @IsString() language?: string;
+  @IsOptional() @Transform(trim) @IsIn(STUDY_STATUS_VALUES) studyStatus?: string;
+  @IsOptional() @IsString() academicYear?: string;
+  @IsOptional() @IsInt() @Min(1) @Max(99) intakeRound?: number | null;
+
+  @IsOptional() @IsString() nationality?: string;
+  @IsOptional() @IsString() ethnicity?: string;
+  @IsOptional() @IsString() religion?: string;
+  @IsOptional() @IsString() city?: string;
+  @IsOptional() @IsString() ward?: string;
+
+  @IsOptional() documents?: Record<string, boolean>;
+
+  @IsOptional() @IsString() priorityObject?: string;
+  @IsOptional() @IsString() workplace?: string;
+  @IsOptional() @IsString() job?: string;
+  @IsOptional() @IsInt() @Min(0) supplementSubjectsCount?: number;
+  @IsOptional() @IsString() gradSchool?: string;
+  @IsOptional() @IsString() gradDegreeType?: string;
+  @IsOptional() @IsString() gradYear?: string;
+  @IsOptional() @IsString() gpa?: string;
+  @IsOptional() @IsString() gradMajor?: string;
+  @IsOptional() @IsString() gradClassification?: string;
+  @IsOptional() @IsString() diplomaNumber?: string;
+  @IsOptional() @IsString() registryBookNumber?: string;
+
+  @IsOptional() @IsIn(["pending", "approved", "rejected"]) status?: string;
+  @IsOptional() @IsString() note?: string;
+  @IsOptional() extraData?: Record<string, any>;
+}
+
+export class BulkImportAdmissionRecordsDto {
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(2000)
+  @ValidateNested({ each: true }) @Type(() => BulkImportAdmissionRecordRowDto)
+  rows!: BulkImportAdmissionRecordRowDto[];
+}
+
 export class UpdateAdmissionRecordDto {
   @IsOptional() @IsString() @MaxLength(50) @Transform(trimUpper) code?: string;
   @IsOptional() @IsString() lastName?: string;

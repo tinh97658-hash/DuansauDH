@@ -29,11 +29,12 @@ export default function NotificationBell() {
       aria-controls={anchor ? 'notification-inbox' : undefined} onClick={open} title={count == null ? 'Thông báo' : `${count} thông báo chưa đọc`}>
       <BellAlertIcon aria-hidden="true" />{count > 0 && <span className="notification-badge" aria-label={`${count} thông báo chưa đọc`}>{count > 9 ? '9+' : count}</span>}
     </button>
-    <Popover open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+    <Popover open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)} disableScrollLock anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }} slotProps={{ paper: { className: 'notification-paper' } }}>
       <section id="notification-inbox" className="notification-inbox" role="dialog" aria-label="Thông báo">
         <div className="notification-heading"><h2>Thông báo</h2>{count != null && <span>{count} chưa đọc</span>}
-          <button type="button" disabled={inbox.busy || !count} onClick={() => { void inbox.readAll(); }}>Đánh dấu tất cả đã đọc</button></div>
+          <button type="button" disabled={inbox.busy || !count} onClick={() => { void inbox.readAll(); }}>Đánh dấu tất cả đã đọc</button>
+          <button type="button" className="notification-close" aria-label="Đóng thông báo" onClick={() => setAnchor(null)}>×</button></div>
         {(inbox.actionError || linkError) && <p className="notification-error" role="alert">{inbox.actionError || linkError}</p>}
         {!inbox.enabled ? <p className="notification-state">Chọn hồ sơ làm việc để xem thông báo.</p>
           : inbox.status === 'loading' || inbox.status === 'idle' ? <p className="notification-state" role="status">Đang tải thông báo…</p>

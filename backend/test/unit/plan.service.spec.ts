@@ -138,7 +138,7 @@ describe("PlanService admission record pagination", () => {
     expect(learnerWhere[Op.and][1][Op.or][0].studyStatus[Op.notIn]).toEqual(expect.arrayContaining(["Bảo lưu", "Đang bảo lưu", "Bảo lưu quá hạn", "Thôi học", "Đã thôi học", "Tạm hoãn", "Từ chối"]));
     await service.listAdmissionRecords(undefined, undefined, "2026", undefined, undefined, undefined, "1", "15", undefined, false, "applications");
     const applicationWhere = (records.findAndCountAll.mock.calls[1][0] as any).where;
-    expect((records.findAndCountAll.mock.calls[1][0] as any).order).toEqual([["createdAt", "DESC"]]);
+    expect((records.findAndCountAll.mock.calls[1][0] as any).order).toEqual([["createdAt", "DESC"], ["id", "DESC"]]);
     expect(applicationWhere[Op.and][0].status[Op.ne]).toBe("approved");
     expect(applicationWhere[Op.and][1][Op.or][0].studyStatus[Op.notIn]).toEqual(["Đã trúng tuyển", "Đang học"]);
     expect(applicationWhere[Op.and][1][Op.or][1].studyStatus[Op.is]).toBeNull();

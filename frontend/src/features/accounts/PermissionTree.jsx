@@ -65,10 +65,10 @@ export default function PermissionTree({ modules, checked, onToggle, onModuleCha
       aria-label="Cây phân quyền Module và Tab"
       sx={{
         border: '1px solid #D2DFEB',
-        borderRadius: '8px',
+        borderRadius: '4px',
         overflow: 'auto',
         bgcolor: '#FFFFFF',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+        boxShadow: 'none',
       }}
     >
       <Box
@@ -121,12 +121,12 @@ export default function PermissionTree({ modules, checked, onToggle, onModuleCha
                       return next;
                     })
                   }
-                  sx={{ mr: 0.5, p: 0.5, color: enabled ? '#0788B8' : '#5C768D' }}
+                  sx={{ mr: 0.5, p: 0.5, color: enabled ? '#00658A' : '#5C768D' }}
                 >
                   {open ? <ChevronDownIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
                 </IconButton>
                 {open ? (
-                  <FolderOpenIcon sx={{ fontSize: 20, color: '#0788B8', mr: 1, flexShrink: 0 }} />
+                  <FolderOpenIcon sx={{ fontSize: 20, color: '#00658A', mr: 1, flexShrink: 0 }} />
                 ) : (
                   <FolderIcon sx={{ fontSize: 20, color: '#5C768D', mr: 1, flexShrink: 0 }} />
                 )}
@@ -181,7 +181,7 @@ export default function PermissionTree({ modules, checked, onToggle, onModuleCha
                     >
                       <Box sx={{ ...cellNameSx, pl: isRead ? 5 : 7.5 }}>
                         {isRead ? (
-                          <DocumentTextIcon sx={{ color: '#0788B8', fontSize: 16, mr: 1, flexShrink: 0, opacity: 0.85 }} />
+                          <DocumentTextIcon sx={{ color: '#00658A', fontSize: 16, mr: 1, flexShrink: 0, opacity: 0.85 }} />
                         ) : (
                           <ArrowRightIcon sx={{ color: '#8DA2B5', fontSize: 15, mr: 0.75, flexShrink: 0 }} />
                         )}

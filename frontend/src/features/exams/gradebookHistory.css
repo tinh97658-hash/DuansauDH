@@ -1,11 +1,11 @@
 .gradebook-history-dialog .MuiBackdrop-root{background:rgba(20,38,58,.48);backdrop-filter:blur(2px)}
 .gradebook-history-dialog{--app-dialog-max-height:720px}
-.gradebook-history-dialog .MuiDialog-paper{width:calc(100% - 96px);max-width:1320px;height:auto;max-height:calc(100dvh - 96px);margin:48px;border:1px solid #c5d2df;border-radius:8px;overflow:hidden;color:#17324d;box-shadow:0 24px 80px #0b223844}
+.gradebook-history-dialog .MuiDialog-paper{width:calc(100% - 96px);max-width:1320px;height:auto;max-height:calc(100dvh - 96px);margin:48px;border:1px solid var(--table-border-color, #94A6B8);border-radius:var(--control-radius, 4px);overflow:hidden;color:var(--text-primary, #102333);box-shadow:0 12px 32px rgba(16, 35, 51, 0.14)}
 .gradebook-history-dialog .gh-titlebar{display:flex;align-items:center;gap:14px;flex:none;padding:20px 24px;border-bottom:1px solid #000;background:var(--dialog-title-bg,#ffffff);color:var(--dialog-title-text,#123b63);border-bottom:1px solid #e2e8f0;opacity:1}
 .gh-title-copy{flex:1;min-width:0}
 .gradebook-history-dialog .gh-title-copy h2{margin:0;color:#000;font:700 19px/1.4 var(--app-font-family,"Segoe UI",sans-serif)}
 .gradebook-history-dialog .gh-title-copy p{margin:4px 0 0;color:#000;font-size:12.5px;font-weight:400;line-height:1.5;letter-spacing:0;opacity:1}
-.gradebook-history-dialog .gh-titlebar .MuiIconButton-root{width:32px;height:32px;border-radius:6px;color:#000;opacity:1}
+.gradebook-history-dialog .gh-titlebar .MuiIconButton-root{width:32px;height:32px;border-radius:var(--control-radius, 4px);color:var(--text-primary, #102333);opacity:1}
 .gradebook-history-dialog .gh-titlebar .MuiIconButton-root:hover{background:#e1eaf3}
 .gh-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:11px 24px;border-bottom:1px solid #dce5ed;background:#fff;font-size:12px;color:#607486}
 .gh-summary strong{color:#173e75;font-size:14px}
@@ -31,7 +31,7 @@ body :is(#root,.MuiDialog-root).gradebook-history-dialog .gh-log>tbody>.gh-entry
 .gradebook-history-dialog .MuiButton-root.gh-expand:hover{background:#e8f2fa;border-color:#91b3cc}
 .gradebook-history-dialog .gh-expand .MuiButton-endIcon{margin-left:4px;margin-right:-3px}
 body :is(#root,.MuiDialog-root).gradebook-history-dialog .gh-log>tbody>.gh-detail-row>td{padding:0 16px 16px!important;background:#edf5fb!important}
-.gh-detail{padding:14px;border:1px solid #d2e0ec;border-radius:6px;background:#fff}
+.gh-detail{padding:14px;border:1px solid var(--border-light, #CBD5E1);border-radius:var(--control-radius, 4px);background:#fff}
 .gh-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:12px;color:#607486}
 .gh-detail-heading strong{font-size:13px;color:#274a68}
 body .gradebook-history-dialog .MuiTableContainer-root.gh-results-scroll{max-height:320px;border:1px solid #dce5ed!important;border-radius:4px!important;box-shadow:none!important}
@@ -43,6 +43,6 @@ body :is(#root,.MuiDialog-root).gradebook-history-dialog .gh-results>tbody>tr>td
 .gh-empty>svg{width:38px;height:38px;margin-bottom:4px;color:var(--icon-muted)}.gh-empty strong{color:#4a647b;font-size:14px}
 .gradebook-history-dialog .gh-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding:8px 24px;border-top:1px solid #dce5ed;background:#f8fafc}
 .gh-footer>span{color:#718497;font-size:12px}
-.gradebook-history-dialog .gh-footer>.MuiButton-root{min-width:76px;padding:4px 16px;border-radius:5px;background:#17658b;font-size:12.5px;font-weight:600}
-.gradebook-history-dialog .gh-footer>.MuiButton-root:hover{background:#105472}
+.gradebook-history-dialog .gh-footer>.MuiButton-root{min-width:76px;padding:4px 16px;border-radius:var(--control-radius, 4px);background:var(--primary, #00658A);font-size:12.5px;font-weight:600}
+.gradebook-history-dialog .gh-footer>.MuiButton-root:hover{background:var(--primary-dark, #004D6B)}
 @media(max-width:760px){.gradebook-history-dialog .MuiDialog-paper{width:calc(100% - 24px);height:auto;max-height:calc(100dvh - 32px);margin:16px 12px}.gradebook-history-dialog .gh-titlebar{padding:16px;gap:10px}.gradebook-history-dialog .gh-title-copy h2{font-size:17px}.gh-title-icon{width:36px;height:36px}.gh-summary{padding:10px 16px}.gh-summary>span+span{display:none}.gradebook-history-dialog .gh-footer{padding:8px 16px}.gh-footer>span{max-width:65%;font-size:11.5px}}

@@ -290,7 +290,7 @@ it("excludes completed offerings from the active board, matrix, KPIs, filters, a
   const matrix = await openMatrix();
   expect(cohortHeaders()).toEqual(["KHÓA 2028"]);
   expect(within(matrix).getAllByText("Chưa xếp lịch")).toHaveLength(2);
-  expect(within(matrix).getByText("3 buổi")).toBeInTheDocument();
+  expect(within(matrix).getByText("Đã học 0/3 buổi")).toBeInTheDocument();
   expect(within(matrix).queryByText("Hoàn thành")).not.toBeInTheDocument();
   expect(within(matrix).queryByText(completedOnlySubject.subject.name)).not.toBeInTheDocument();
   const historicalSubjectRow = within(matrix).getByRole("row", { name: /SUBJECT-COMPLETED-CELL.*Học phần có lịch sử hoàn thành/ });
@@ -300,7 +300,7 @@ it("excludes completed offerings from the active board, matrix, KPIs, filters, a
 
   chooseFilter("Tình trạng lịch", "Đã xếp lịch");
   expect(within(matrix).queryByText("Chưa xếp lịch")).not.toBeInTheDocument();
-  expect(within(matrix).getByText("3 buổi")).toBeInTheDocument();
+  expect(within(matrix).getByText("Đã học 0/3 buổi")).toBeInTheDocument();
   chooseFilter("Tình trạng lịch", "Tất cả tình trạng");
 
   const unscheduledRow = within(matrix).getByRole("row", { name: /SUBJECT-UNSCHEDULED.*Học phần unscheduled/ });
@@ -357,12 +357,12 @@ it("combines all filters and preserves discipline dependency and the selected vi
   const expectKpis = (values) => expect(Array.from(container.querySelectorAll(".sl-matrix-kpi strong"), e => Number(e.textContent))).toEqual(values);
   expectKpis([3, 2, 1, 1]);
   chooseFilter("Tình trạng lịch", "Đã xếp lịch");
-  expectKpis([1, 0, 1, 1]);
+  expectKpis([3, 2, 1, 1]);
   chooseFilter("Tình trạng lịch", "Chưa xếp lịch");
-  expectKpis([2, 2, 0, 0]);
+  expectKpis([3, 2, 1, 1]);
   chooseFilter("Tình trạng lịch", "Tất cả tình trạng");
   chooseFilter("Chuyên ngành", "QTKD");
-  expectKpis([1, 1, 0, 0]);
+  expectKpis([1, 1, 0]);
   chooseFilter("Ngành", "Công nghệ");
   expect(screen.getByLabelText("Chuyên ngành")).toHaveTextContent("Tất cả chuyên ngành");
   fireEvent.mouseDown(screen.getByLabelText("Chuyên ngành"));
@@ -374,8 +374,9 @@ it("combines all filters and preserves discipline dependency and the selected vi
   fireEvent.change(screen.getByLabelText("Tìm kiếm"), { target: { value: "SUBJECT-A" } });
   chooseFilter("Tình trạng lịch", "Đã xếp lịch");
   expectKpis([1, 0, 1, 1]);
-  expect(screen.getByText("Đang hiển thị 1 / 3 lớp học phần")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "Khóa 2026" })).getByText("1 lớp học phần")).toBeInTheDocument();
   await openMatrix();
+  expect(screen.getByText("1 / 3 lớp học phần")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Xóa lọc" })).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Tìm kiếm"), { target: { value: "" } });
   chooseFilter("Ngành", "Tất cả ngành");

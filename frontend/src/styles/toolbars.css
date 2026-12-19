@@ -14,14 +14,14 @@
     .app-action-toolbar {
       display: flex !important;
       flex-direction: row !important;
-      flex-wrap: nowrap !important;
+      flex-wrap: wrap !important;
+      row-gap: 8px;
       min-width: 0 !important;
       max-width: 100%;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: thin;
+      overflow-x: visible;
     }
     .app-filter-toolbar > * { flex-shrink: 1; max-width: 100%; }
+    .app-filter-toolbar > label:not(.app-filter-search-field) { max-width: 300px; }
     .app-filter-toolbar label > span { white-space: nowrap !important; }
     .app-filter-toolbar > .MuiStack-root { flex-wrap: wrap; flex-shrink: 0; }
     .app-filter-toolbar > .app-filter-search-group {
@@ -40,33 +40,41 @@
     .app-filter-toolbar .MuiSelect-select { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis; }
     .app-action-toolbar { align-items: center; }
     .app-action-toolbar > * { flex-shrink: 0 !important; max-width: none !important; }
-    .app-action-toolbar :is(.exam-mode-switch,.exam-tool-actions) { flex: 0 0 auto !important; flex-wrap: nowrap !important; max-width: none !important; }
+    .app-action-toolbar :is(.exam-mode-switch,.exam-tool-actions) { flex: 0 1 auto !important; flex-wrap: wrap !important; max-width: 100% !important; }
     .app-action-toolbar .exam-mode-switch { overflow: visible; }
     .app-action-toolbar .exam-toolbar-status { flex: 1 0 max-content; flex-wrap: nowrap; }
     .app-action-toolbar .exam-tool-actions > span { display: inline-flex; flex: none; }
     .app-action-toolbar :is(button,a,.MuiTypography-root) { white-space: nowrap !important; }
 
-    /* Match the table grid's contrast across native and MUI filter controls. */
+    /* Accessible slate contrast across native and MUI filter controls. */
     #root :is(.app-filter-toolbar,.app-action-toolbar,.tp-filters,.css-filters),
     #root .MuiPaper-root:has(> .app-filter-toolbar) {
-      border-color: var(--table-border-color,#000) !important;
+      border-color: var(--border-light, #CBD5E1) !important;
+      border-radius: var(--control-radius, 4px);
     }
     #root :is(.app-filter-toolbar,.app-action-toolbar,.tp-filters,.css-filters) :is(
       select, input:not(.MuiInputBase-input):not([type="checkbox"]):not([type="radio"]),
       .MuiOutlinedInput-notchedOutline, .tp-search, .tp-year-trigger, .sl-combo > button,
       .document-export-trigger, .MuiButton-outlined, .sl-btn
     ) {
-      border-color: var(--table-border-color,#000) !important;
+      border-color: var(--border-color, #7C90A3) !important;
+    }
+    #root :is(.app-filter-toolbar,.app-action-toolbar,.tp-filters,.css-filters) :is(
+      select, input:not(.MuiInputBase-input):not([type="checkbox"]):not([type="radio"]),
+      .tp-search, .tp-year-trigger, .sl-combo > button, .document-export-trigger, .sl-btn
+    ):hover {
+      border-color: var(--primary, #00658A) !important;
     }
     #root :is(.app-filter-toolbar,.tp-filters,.css-filters) :is(label,.tp-year-filter) > span:not(.MuiInputBase-root) {
-      color: var(--text-primary,#102333);
+      color: var(--text-secondary, #354959);
+      font-weight: 600;
     }
 }
 @layer app-text-size {
   @media screen {
     html[data-font-size] body [data-feature-main] .app-filter-toolbar { flex-wrap: wrap !important; }
     html[data-font-size] body [data-feature-main] .app-action-toolbar,
-    html[data-font-size] body [data-feature-main] .app-action-toolbar .exam-tool-actions { flex-wrap: nowrap !important; }
+    html[data-font-size] body [data-feature-main] .app-action-toolbar .exam-tool-actions { flex-wrap: wrap !important; }
     html[data-font-size] body [data-feature-main] .app-action-toolbar :is(button,a,.MuiTypography-root) { white-space: nowrap !important; }
   }
 }

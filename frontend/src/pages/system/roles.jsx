@@ -292,7 +292,7 @@ const Roles = () => {
         <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}><CircularProgress /></Box>
       ) : (
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "320px 1fr" }, gap: 2, alignItems: "start" }}>
-          <Paper variant="outlined" sx={{ borderColor: "#C6D5E1", borderRadius: "10px", overflow: "hidden" }}>
+          <Paper variant="outlined" sx={{ borderColor: "#C6D5E1", borderRadius: "4px", overflow: "hidden" }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 1.5, py: 1, bgcolor: "#F5F9FC", borderBottom: "1px solid #DCE6EF" }}>
               <Typography sx={{ fontWeight: 700, fontSize: 13, color: "#173E75" }}>DANH SÁCH VAI TRÒ</Typography>
               <Stack direction="row" spacing={1} alignItems="center">
@@ -309,7 +309,7 @@ const Roles = () => {
                   sx={{
                     display: "block", width: "100%", textAlign: "left", border: 0, cursor: "pointer", px: 1.5, py: 1.25,
                     bgcolor: role.id === selectedId ? "#EAF4FA" : "#fff",
-                    borderLeft: role.id === selectedId ? "3px solid #0788B8" : "3px solid transparent",
+                    borderLeft: role.id === selectedId ? "3px solid #00658A" : "3px solid transparent",
                     "&:hover": { bgcolor: role.id === selectedId ? "#EAF4FA" : "#F7FAFC" },
                   }}
                 >
@@ -327,7 +327,7 @@ const Roles = () => {
             </Stack>
           </Paper>
 
-          <Paper variant="outlined" sx={{ borderColor: "#C6D5E1", borderRadius: "10px", p: 2 }}>
+          <Paper variant="outlined" sx={{ borderColor: "#C6D5E1", borderRadius: "4px", p: 2 }}>
             {selectedRole ? (
               <Stack spacing={2}>
                 <Stack direction="row" alignItems="flex-start" justifyContent="space-between" flexWrap="wrap" sx={{ gap: 1 }}>

@@ -85,6 +85,140 @@ export async function parseScoreExcel(buffer, roundId, records) {
   return { rows, skippedCount };
 }
 
+/**
+ * Row-by-row inspection for the 3-step Preview -> Kiểm tra -> Xác nhận wizard.
+ * Keeps valid rows and collects per-row errors (with rawValues) so users can
+ * export failed rows back to Excel instead of failing on the first bad row.
+ */
+export async function inspectScoreExcel(buffer, roundId, records) {
+  const book = await workbook();
+  try { await book.xlsx.load(buffer); }
+  catch { throw new Error("Không đọc được file Excel. Hãy dùng file mẫu và lưu theo định dạng .xlsx."); }
+  const info = book.getWorksheet("_ThongTin");
+  const sheet = book.getWorksheet(SHEET);
+  const format = info?.getCell("B1").value;
+  if (!sheet || info?.getCell("A1").value !== "admission-score-template" || ![1, 2].includes(format)) {
+    throw new Error("File không đúng mẫu. Tải file Excel mẫu trên màn hình này để điền điểm.");
+  }
+  if (info.getCell("C1").value !== roundId) {
+    throw new Error("File mẫu thuộc đợt xét tuyển khác. Chọn đúng đợt hoặc tải mẫu mới.");
+  }
+  const headers = format === 1 ? LEGACY_HEADERS : HEADERS;
+  const visibleHeaders = headers.slice(0, headers.length - 2);
+  const column = (name) => headers.indexOf(name) + 1;
+  if (headers.some((header, index) => sheet.getRow(1).getCell(index + 1).value !== header)) {
+    throw new Error("Các cột trong file mẫu đã thay đổi. Giữ nguyên cột và chỉ điền Tổng điểm.");
+  }
+
+  const recordMap = new Map(records.map((row) => [row.admissionRecordId, row]));
+  const seen = new Set();
+  const previewRows = [];
+  const validRows = [];
+  const errorRows = [];
+  let skippedCount = 0;
+
+  sheet.eachRow((line, index) => {
+    if (index === 1) return;
+    const rawValues = visibleHeaders.map((_, idx) => {
+      const val = line.getCell(idx + 1).value;
+      return val == null ? "" : typeof val === "object" && val.result != null ? String(val.result) : String(val);
+    });
+    const rawScoreCell = line.getCell(column("Tổng điểm (0–20)")).value;
+    if (rawScoreCell == null || (typeof rawScoreCell === "string" && !rawScoreCell.trim())) {
+      skippedCount++;
+      return;
+    }
+
+    const codeText = String(line.getCell(column("Mã hồ sơ")).value ?? "").trim();
+    const nameText = String(line.getCell(column("Họ tên")).value ?? "").trim();
+    const majorText = String(line.getCell(column("Chuyên ngành")).value ?? "").trim();
+    const id = line.getCell(column("ID hồ sơ")).value;
+    const record = recordMap.get(id);
+    const rawScoreText = typeof rawScoreCell === "object" ? "(Công thức)" : String(rawScoreCell).trim();
+
+    previewRows.push({
+      rowNumber: index,
+      code: codeText || record?.code || "—",
+      fullName: nameText || record?.fullName || "—",
+      majorName: majorText || record?.majorName || "—",
+      currentScore: record?.total ?? null,
+      rawScore: rawScoreText,
+    });
+
+    const messages = [];
+    if (!record) {
+      messages.push("Hồ sơ không có trong đợt hiện tại. Tải lại mẫu mới.");
+    } else {
+      if (seen.has(id)) messages.push(`Trùng hồ sơ ${record.code || record.fullName}.`);
+      seen.add(id);
+
+      const identity = { "Mã hồ sơ": record.code || "", "Họ tên": record.fullName || "", "Chuyên ngành": record.majorName || "" };
+      if (format === 2) {
+        Object.assign(identity, {
+          "Năm sinh": record.birthYear ?? "",
+          "Giới tính": record.gender || "",
+          "Số điện thoại": record.phone || "",
+          "Email": record.email || "",
+        });
+      }
+      if (Object.entries(identity).some(([name, text]) => String(line.getCell(column(name)).value ?? "").trim() !== String(text).trim())) {
+        messages.push("Thông tin trong mẫu không khớp hồ sơ. Giữ nguyên thông tin hoặc tải mẫu mới.");
+      }
+      if (line.getCell(column("Phiên bản")).value !== record.version) {
+        messages.push(`Điểm hồ sơ ${record.code || record.fullName} đã thay đổi. Tải mẫu mới trước khi import.`);
+      }
+    }
+
+    let score = null;
+    try {
+      score = scoreValue(rawScoreCell, index);
+    } catch (err) {
+      messages.push(err.message.replace(/^Dòng \d+:\s*/, ""));
+    }
+
+    if (!messages.length && record && record.decision !== "pending") {
+      if (record.total === score) {
+        skippedCount++;
+        return;
+      }
+      messages.push(`Hồ sơ ${record.code || record.fullName} đã được duyệt. Mở lại kết quả trước khi sửa điểm.`);
+    }
+
+    if (messages.length > 0) {
+      errorRows.push({
+        rowNumber: index,
+        code: codeText || record?.code || "—",
+        fullName: nameText || record?.fullName || "—",
+        majorName: majorText || record?.majorName || "—",
+        rawScore: rawScoreText,
+        messages,
+        rawValues,
+      });
+      return;
+    }
+
+    validRows.push({
+      rowNumber: index,
+      admissionRecordId: record.admissionRecordId,
+      version: record.version,
+      code: record.code || "—",
+      fullName: record.fullName || "—",
+      majorName: record.majorName || "—",
+      currentScore: record.total ?? null,
+      score,
+    });
+    if (validRows.length > 2000) {
+      throw new Error("Mỗi lần import tối đa 2.000 hồ sơ. Chia file thành nhiều lần nhập.");
+    }
+  });
+
+  if (!previewRows.length) {
+    throw new Error("File chưa có điểm hồ sơ cần nhập. Điền cột Tổng điểm cho các hồ sơ chưa duyệt rồi import lại.");
+  }
+
+  return { headers: visibleHeaders, previewRows, validRows, errorRows, skippedCount };
+}
+
 export function readExcelFile(file) {
   if (!/\.xlsx$/i.test(file.name)) throw new Error("Chọn file Excel .xlsx đã điền điểm từ file mẫu.");
   if (file.size > 10 * 1024 * 1024) throw new Error("File Excel vượt 10 MB. Chia nhỏ danh sách để import.");

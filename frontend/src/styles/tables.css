@@ -9,7 +9,7 @@
   }
 
   body :is(
-    .MuiTableContainer-root, .table-responsive, .ant-table-container,
+    .MuiTableContainer-root, .table-responsive,
     .sl-create-confirm-table-wrap, .sl-offering-sessions-wrap,
     .sl-offering-roster-wrap, .sl-matrix-pivot-wrap, .tp-table-wrap,
     .sl-calendar-wrap
@@ -17,7 +17,7 @@
     border: 1px solid var(--table-border-color) !important;
     border-radius: var(--table-radius) !important;
     background: var(--surface-bg);
-    box-shadow: 0 5px 18px rgba(23, 62, 117, 0.06) !important;
+    box-shadow: none !important;
     overflow: auto;
   }
 
@@ -25,6 +25,7 @@
     min-width: 100%;
     font-family: var(--app-font-family);
     font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
     color: var(--text-primary);
     border-spacing: 0;
     border: 1px solid var(--table-border-color) !important;
@@ -32,7 +33,7 @@
 
   body :is(#root, .MuiDialog-root, .scheduling-v20) table:not(.document-report-table) > thead > tr > th {
     padding: 9px 16px 9px 8px !important;
-    border-bottom: 2px solid var(--table-border-color) !important;
+    border-bottom: 2px solid var(--border-color, #7C90A3) !important;
     border-right: 1px solid var(--table-row-border-color) !important;
     border-radius: 0 !important;
     background: var(--table-header-bg) !important;
@@ -79,6 +80,53 @@
     padding: 32px 16px !important;
   }
 
+  /* Reusable sticky left/right columns for wide operational data tables. */
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) .table-sticky-left {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: var(--surface-bg);
+    box-shadow: 2px 0 4px rgba(16, 35, 51, 0.06);
+  }
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) > thead .table-sticky-left {
+    z-index: 4;
+    background-color: var(--table-header-bg) !important;
+  }
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) > tbody > tr:hover .table-sticky-left {
+    background-color: var(--table-hover-bg) !important;
+  }
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) .table-sticky-right {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background-color: var(--surface-bg);
+    box-shadow: -2px 0 4px rgba(16, 35, 51, 0.06);
+  }
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) > thead .table-sticky-right {
+    z-index: 4;
+    background-color: var(--table-header-bg) !important;
+  }
+  body :is(#root, .MuiDialog-root) table:not(.document-report-table) > tbody > tr:hover .table-sticky-right {
+    background-color: var(--table-hover-bg) !important;
+  }
+
+  /* Accessible link affordance inside data tables. */
+  body #root table:not(.document-report-table) a:not(.MuiButton-root):not(.sl-btn) {
+    color: var(--primary, #00658A);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  body #root table:not(.document-report-table) a:not(.MuiButton-root):not(.sl-btn):hover,
+  body #root table:not(.document-report-table) a:not(.MuiButton-root):not(.sl-btn):focus-visible {
+    color: var(--primary-dark, #004D6B);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  body :is(#root, .MuiDialog-root, .scheduling-v20) table:not(.document-report-table) > tbody > tr {
+    transition: background-color var(--transition-fast, 150ms ease);
+  }
+
   body :is(#root, .MuiDialog-root, .scheduling-v20) table:not(.document-report-table) > tbody > tr:hover:not(.Mui-selected) {
     background-color: var(--table-hover-bg) !important;
   }
@@ -101,7 +149,7 @@
     border-radius: var(--table-radius);
     border-collapse: separate;
     overflow: hidden;
-    box-shadow: 0 5px 18px rgba(23, 62, 117, 0.06);
+    box-shadow: none;
   }
 
   #root .table-responsive > table.table {

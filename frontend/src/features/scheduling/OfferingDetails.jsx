@@ -40,7 +40,7 @@ export default function OfferingDetails({ offering, user, onClose, onSaved, onOp
     const cat = getSessionCategory(s);
     if (cat === "held") return { label: "Đã diễn ra", color: "#1b8754", bg: "#e8f5e9" };
     if (cat === "pending") return { label: "Chờ xác nhận", color: "#c57a00", bg: "#fff3cd" };
-    if (cat === "future") return { label: "Đã xếp sắp tới", color: "#0d6efd", bg: "#e7f1ff" };
+    if (cat === "future") return { label: "Đã xếp sắp tới", color: "#00658A", bg: "#e7f1ff" };
     if (cat === "not_held") return { label: "Không diễn ra", color: "#dc3545", bg: "#f8d7da" };
     return { label: s.status, color: "#6c757d", bg: "#e9ecef" };
   };
@@ -219,7 +219,7 @@ export default function OfferingDetails({ offering, user, onClose, onSaved, onOp
                       <span style={{
                         display: "inline-block",
                         padding: "2px 8px",
-                        borderRadius: "12px",
+                        borderRadius: "4px",
                         fontSize: "11px",
                         fontWeight: 600,
                         color: badge.color,

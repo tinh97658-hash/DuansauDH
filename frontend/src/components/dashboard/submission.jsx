@@ -42,7 +42,7 @@ const Submission = () => {
                     size="small"
                     disabled={submitted}
                     onClick={() => navigate("/fileUpload", { state: number })}
-                    sx={{ borderRadius: "4px", textTransform: "none", bgcolor: "#0788B8", "&:hover": { bgcolor: "#06729b" } }}
+                    sx={{ borderRadius: "4px", textTransform: "none", bgcolor: "#00658A", "&:hover": { bgcolor: "#06729b" } }}
                   >
                     {submitted ? "Đã hoàn thành" : "Chọn tệp để nộp"}
                   </Button>

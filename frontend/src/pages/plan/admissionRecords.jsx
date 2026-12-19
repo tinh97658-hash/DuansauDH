@@ -18,7 +18,7 @@ import {
   Stack, TableBody, TableCell, TableContainer, TableRow,
   TextField, Tooltip, Typography,
 } from "@mui/material";
-import { CheckCircleIcon, EyeIcon, PencilSquareIcon, PhotoIcon, PlusIcon, UserIcon, XMarkIcon } from "../../components/AppIcons";
+import { ArrowUpTrayIcon, CheckCircleIcon, EyeIcon, PencilSquareIcon, PhotoIcon, PlusIcon, UserIcon, XMarkIcon } from "../../components/AppIcons";
 import { API_BASE_URL } from "../../config/http";
 import FeatureLayout from "../../components/FeatureLayout";
 import InlineReportExport from "../../components/InlineReportExport";
@@ -28,6 +28,7 @@ import { preloadPage } from "../../utils/lazyPage";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
 import AdmissionTuitionCheckbox from "../../features/admission/AdmissionTuitionCheckbox";
+import AdmissionRecordImportDialog from "../../features/admission/AdmissionRecordImportDialog";
 import FilterSearchField from "../../components/FilterSearchField";
 import FilterSelectField from "../../components/FilterSelectField";
 import { getSelectableMajors, normalizeMajorsResponse, selectMajorForLevel } from "../../utils/majors";
@@ -262,6 +263,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
 
   // Dialog State
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [formData, setFormData] = useState(createEmptyForm(String(currentYear)));
   const [fieldTouched, setFieldTouched] = useState({});
   const lastNameError = nameInputError(formData.lastName, "Họ đệm");
@@ -673,8 +675,8 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
           mb: 1.5,
           bgcolor: "#FFF",
           borderColor: "#C6D5E1",
-          borderRadius: "10px",
-          boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+          borderRadius: "4px",
+          boxShadow: "none",
         }}
       >
         <Stack className="app-filter-toolbar" direction="row" gap={1.25} alignItems="flex-end" justifyContent="space-between">
@@ -692,26 +694,45 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
 
           <Stack direction="row" gap={1} alignItems="flex-end" sx={{ flexShrink: 0, ml: "auto" }}>
             {isAdmin && !isMastersList && (
-              <Button
-                variant="contained"
-                size="small"
-                startIcon={<PlusIcon />}
-                onClick={handleOpenAdd}
-                sx={{
-                  height: 38,
-                  px: 1.75,
-                  bgcolor: "#0788B8",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  textTransform: "none",
-                  whiteSpace: "nowrap",
-                  borderRadius: "7px",
-                  boxShadow: "none",
-                  "&:hover": { bgcolor: "#056A8F", boxShadow: "none" },
-                }}
-              >
-                Thêm hồ sơ mới
-              </Button>
+              <>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<ArrowUpTrayIcon />}
+                  onClick={() => setImportDialogOpen(true)}
+                  sx={{
+                    height: 38,
+                    px: 1.5,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    borderRadius: "var(--control-radius, 4px)",
+                  }}
+                >
+                  Import Excel
+                </Button>
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<PlusIcon />}
+                  onClick={handleOpenAdd}
+                  sx={{
+                    height: 38,
+                    px: 1.75,
+                    bgcolor: "var(--primary, #00658A)",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    borderRadius: "var(--control-radius, 4px)",
+                    boxShadow: "none",
+                    "&:hover": { bgcolor: "var(--primary-dark, #004D6B)", boxShadow: "none" },
+                  }}
+                >
+                  Thêm hồ sơ mới
+                </Button>
+              </>
             )}
             <InlineReportExport height={38} />
           </Stack>
@@ -833,7 +854,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
       </Paper>}
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress size={32} sx={{ color: "#0788B8" }} />
+          <CircularProgress size={32} sx={{ color: "#00658A" }} />
         </Box>
       ) : (
         <Stack spacing={1.25}>
@@ -842,7 +863,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
           variant="outlined"
           sx={{
             borderColor: "#D7E4EE",
-            borderRadius: "12px",
+            borderRadius: "4px",
             overflowX: "auto",
             boxShadow: "0 5px 18px rgba(23, 62, 117, 0.06)",
           }}
@@ -917,7 +938,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                           fontSize: 12.5,
                           cursor: "pointer",
                           textDecoration: "none",
-                          "&:hover": { color: "#0788B8", textDecoration: "underline" },
+                          "&:hover": { color: "#00658A", textDecoration: "underline" },
                         }}
                       >
                         {personNameParts(r).familyAndMiddle}
@@ -930,12 +951,12 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                         to={recordDetailUrl(r.id)}
                         onPointerEnter={() => preloadPage(recordDetailUrl(r.id))}
                         onFocus={() => preloadPage(recordDetailUrl(r.id))}
-                        sx={{ fontWeight: 700, color: "#173E75", fontSize: 12.5, textDecoration: "none", "&:hover": { color: "#0788B8", textDecoration: "underline" } }}
+                        sx={{ fontWeight: 700, color: "#173E75", fontSize: 12.5, textDecoration: "none", "&:hover": { color: "#00658A", textDecoration: "underline" } }}
                       >
                         {personNameParts(r).givenName}
                       </Typography>
                     </TableCell>
-                    <TableCell sx={{ color: "#607486" }}>{r.email || "—"}</TableCell>
+                    <TableCell sx={{ color: "var(--text-secondary, #354959)", whiteSpace: "nowrap", overflowWrap: "normal", wordBreak: "normal" }}>{r.email || "—"}</TableCell>
 
                     <TableCell align="center" sx={{ color: "#172B3A" }}>
                       {formatDate(r.dob)}
@@ -949,9 +970,9 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                           height: 18,
                           fontSize: 10,
                           fontWeight: 600,
-                          bgcolor: r.gender === "Nữ" ? "#FCE8E6" : "#EBF5FB",
-                          color: r.gender === "Nữ" ? "#B52D2D" : "#0788B8",
-                          borderRadius: "999px",
+                          bgcolor: r.gender === "Nữ" ? "#FCE8E6" : "var(--primary-light, #EBF5FB)",
+                          color: r.gender === "Nữ" ? "#8C2222" : "var(--primary-dark, #004D6B)",
+                          borderRadius: "var(--control-radius, 4px)",
                         }}
                       />
                     </TableCell>
@@ -1013,7 +1034,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                             r.studyStatus === "Đã trúng tuyển" || r.studyStatus === "Đang học"
                               ? "#137B3B"
                               : r.studyStatus === "Đủ điều kiện dự tuyển"
-                              ? "#0788B8"
+                              ? "#00658A"
                               : "#607486",
                         }}
                       />
@@ -1082,7 +1103,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
               {formData.id ? "SỬA HỒ SƠ HỌC VIÊN" : "HỒ SƠ HỌC VIÊN - QUẢN LÝ HỌC VIÊN"}
             </Typography>
           </Stack>
-          <IconButton size="small" onClick={() => setIsFormOpen(false)} sx={{ color: "inherit", "&:hover": { bgcolor: "rgba(0, 0, 0, 0.06)" } }}>
+          <IconButton aria-label="Đóng" size="small" onClick={() => setIsFormOpen(false)} sx={{ color: "inherit", "&:hover": { bgcolor: "rgba(0, 0, 0, 0.06)" } }}>
             <XMarkIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -1091,7 +1112,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
           {/* Main 3-Column A4 Layout Grid */}
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1fr" }, gap: 1.5 }}>
             {/* COLUMN 1: THÔNG TIN CÁ NHÂN + ẢNH 3x4 */}
-            <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "8px", borderColor: "#cbd5e1", boxShadow: "0 1px 3px rgba(15,23,42,0.05)" }}>
+            <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "4px", borderColor: "#cbd5e1", boxShadow: "none" }}>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#173E75", display: "block", mb: 1, textTransform: "uppercase" }}>
                 Thông tin cá nhân
               </Typography>
@@ -1361,7 +1382,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
             {/* COLUMN 2: THỂ THỨC ĐÀO TẠO & CHỖ Ở & GIẤY TỜ BỔ SUNG */}
             <Stack spacing={1.5}>
               {/* THỂ THỨC ĐÀO TẠO */}
-              <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "8px", borderColor: "#cbd5e1", boxShadow: "0 1px 3px rgba(15,23,42,0.05)" }}>
+              <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "4px", borderColor: "#cbd5e1", boxShadow: "none" }}>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
                   <Typography variant="caption" sx={{ fontWeight: 700, color: "#173E75", textTransform: "uppercase" }}>
                     Thể thức đào tạo
@@ -1375,7 +1396,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                         sx={{ p: 0.3 }}
                       />
                     }
-                    label={<Typography sx={{ fontSize: 11, fontWeight: 600, color: "#0788B8" }}>Miễn thi ngoại ngữ</Typography>}
+                    label={<Typography sx={{ fontSize: 11, fontWeight: 600, color: "#00658A" }}>Miễn thi ngoại ngữ</Typography>}
                     sx={{ m: 0 }}
                   />
                 </Box>
@@ -1528,7 +1549,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
               {/* THÔNG TIN CHỖ Ở & GIẤY TỜ BỔ SUNG */}
               <Box sx={{ display: "grid", gridTemplateColumns: "1.1fr 1fr", gap: 1 }}>
                 {/* THÔNG TIN CHỖ Ở */}
-                <Paper variant="outlined" sx={{ p: 1.2, bgcolor: "#FFFFFF", borderRadius: "8px", borderColor: "#cbd5e1", boxShadow: "0 1px 3px rgba(15,23,42,0.05)" }}>
+                <Paper variant="outlined" sx={{ p: 1.2, bgcolor: "#FFFFFF", borderRadius: "4px", borderColor: "#cbd5e1", boxShadow: "none" }}>
                   <Typography variant="caption" sx={{ fontWeight: 700, color: "#173E75", display: "block", mb: 0.8, textTransform: "uppercase" }}>
                     Thông tin chỗ ở
                   </Typography>
@@ -1561,7 +1582,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                 </Paper>
 
                 {/* GIẤY TỜ BỔ SUNG */}
-                <Paper variant="outlined" sx={{ p: 1.2, bgcolor: "#FFFFFF", borderRadius: "8px", borderColor: "#cbd5e1", boxShadow: "0 1px 3px rgba(15,23,42,0.05)" }}>
+                <Paper variant="outlined" sx={{ p: 1.2, bgcolor: "#FFFFFF", borderRadius: "4px", borderColor: "#cbd5e1", boxShadow: "none" }}>
                   <Typography variant="caption" sx={{ fontWeight: 700, color: "#173E75", display: "block", mb: 0.8, textTransform: "uppercase" }}>
                     Giấy tờ nộp
                   </Typography>
@@ -1593,7 +1614,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
             </Stack>
 
             {/* COLUMN 3: VĂN BẰNG ĐẠI HỌC (NĂNG LỰC ĐẦU VÀO) */}
-            <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "8px", borderColor: "#cbd5e1", boxShadow: "0 1px 3px rgba(15,23,42,0.05)" }}>
+            <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#FFFFFF", borderRadius: "4px", borderColor: "#cbd5e1", boxShadow: "none" }}>
               <Typography variant="caption" sx={{ fontWeight: 700, color: "#173E75", display: "block", mb: 1, textTransform: "uppercase" }}>
                 Văn bằng đại học (Đầu vào)
               </Typography>
@@ -1652,7 +1673,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                 </Stack>
 
                 <Box>
-                  <Typography variant="caption" sx={{ color: "#607486", fontSize: 11 }}>Chuyên Ngành ĐH</Typography>
+                  <Typography variant="caption" sx={{ color: "var(--text-secondary, #354959)", fontSize: 11 }}>Chuyên ngành ĐH</Typography>
                   <TextField size="small" value={formData.gradMajor} onChange={(e) => setFormData((p) => ({ ...p, gradMajor: e.target.value }))} fullWidth sx={cellInputSx} placeholder="VD: Công nghệ thông tin..." />
                 </Box>
 
@@ -1712,8 +1733,8 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                 fontWeight: 600,
                 textTransform: "none",
                 borderRadius: "6px",
-                borderColor: "#0788B8",
-                color: "#0788B8",
+                borderColor: "#00658A",
+                color: "#00658A",
                 bgcolor: "#FFFFFF",
                 "&:hover": { bgcolor: "#EBF5FB" },
               }}
@@ -1737,10 +1758,19 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
               bgcolor: "#FFFFFF",
             }}
           >
-            Huỷ bỏ (Esc)
+            Hủy
           </Button>
         </DialogActions>
       </Dialog>
+
+      <AdmissionRecordImportDialog
+        open={importDialogOpen}
+        onClose={() => setImportDialogOpen(false)}
+        majors={majors}
+        defaultYear={year}
+        defaultIntakeRound={intakeRound}
+        onImported={loadRecords}
+      />
 
     </ListLayout>
   );

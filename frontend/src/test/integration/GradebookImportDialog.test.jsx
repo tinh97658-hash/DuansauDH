@@ -23,10 +23,14 @@ beforeEach(() => {
   axios.post.mockResolvedValue({ data: { revision: 4 } });
 });
 
-it("previews actual exported Excel and saves only the two permitted fields after confirmation", async () => {
+it("previews actual exported Excel through 3 steps and saves only the two permitted fields after confirmation", async () => {
   const onSaved = jest.fn();
   render(<GradebookImportDialog classGroupId="g1" offeringId="o1" onClose={jest.fn()} onSaved={onSaved} />);
   fireEvent.change(screen.getByLabelText("Chọn file điểm Excel"), { target: { files: [await file()] } });
+  await screen.findByRole("table", { name: "Xem trước điểm đọc từ Excel" });
+  expect(axios.post).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Xác nhận/ }));
   await screen.findByRole("table", { name: "Xem trước điểm nhập từ Excel" });
   expect(screen.getByText("7 → 9")).toBeInTheDocument(); expect(screen.getByText("8 → Giữ nguyên")).toBeInTheDocument();
   expect(axios.post).not.toHaveBeenCalled();
@@ -42,7 +46,7 @@ it("refuses preview when scheduling has closed import", async () => {
   render(<GradebookImportDialog classGroupId="g1" offeringId="o1" onClose={jest.fn()} onSaved={jest.fn()} />);
   fireEvent.change(screen.getByLabelText("Chọn file điểm Excel"), { target: { files: [await file()] } });
   await screen.findByText(/Chỉ nhập Excel sau khi hoàn thành giảng dạy/);
-  expect(screen.getByRole("button", { name: "Xác nhận cập nhật điểm" })).toBeDisabled(); expect(axios.post).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ })).toBeDisabled(); expect(axios.post).not.toHaveBeenCalled();
 });
 
 it("requires another preview when a schedule is created between preview and save", async () => {
@@ -50,10 +54,13 @@ it("requires another preview when a schedule is created between preview and save
   axios.post.mockRejectedValue({ response: { status: 409, data: { code: "COMPONENT_IMPORT_CLOSED", message: "Lớp học phần đã tạo lịch thi, không được nhập điểm từ Excel." } } });
   render(<GradebookImportDialog classGroupId="g1" offeringId="o1" onClose={jest.fn()} onSaved={onSaved} />);
   fireEvent.change(screen.getByLabelText("Chọn file điểm Excel"), { target: { files: [await file()] } });
+  await screen.findByRole("table", { name: "Xem trước điểm đọc từ Excel" });
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Xác nhận/ }));
   await screen.findByRole("table", { name: "Xem trước điểm nhập từ Excel" });
   fireEvent.click(screen.getByRole("button", { name: "Xác nhận cập nhật điểm" }));
   await screen.findByText("Lớp học phần đã tạo lịch thi, không được nhập điểm từ Excel.");
-  expect(onSaved).not.toHaveBeenCalled(); expect(screen.getByRole("button", { name: "Xác nhận cập nhật điểm" })).toBeDisabled();
+  expect(onSaved).not.toHaveBeenCalled(); expect(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ })).toBeDisabled();
 });
 
 it("loads the whole offering across pages before matching imported scores", async () => {
@@ -64,6 +71,9 @@ it("loads the whole offering across pages before matching imported scores", asyn
   fireEvent.change(screen.getByLabelText("Chọn file điểm Excel"), { target: { files: [await file(people, (sheet, metadata) => {
     sheet.getCell(40, metadata.getCell("A3").value).value = 10;
   })] } });
+  await screen.findByRole("table", { name: "Xem trước điểm đọc từ Excel" });
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Xác nhận/ }));
   await screen.findByRole("table", { name: "Xem trước điểm nhập từ Excel" });
   expect(screen.getByText("Học viên 0")).toBeInTheDocument(); expect(screen.getByText("Học viên 30")).toBeInTheDocument();
   expect(axios.get).toHaveBeenCalledTimes(3); expect(axios.post).not.toHaveBeenCalled();

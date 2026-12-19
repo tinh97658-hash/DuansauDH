@@ -24,14 +24,14 @@ const sectionCardSx = {
   mb: 2,
   bgcolor: '#FFFFFF',
   borderColor: '#C6D5E1',
-  borderRadius: '10px',
-  boxShadow: '0 2px 6px rgba(18, 59, 98, 0.07)',
+  borderRadius: '4px',
+  boxShadow: 'none',
 };
 const sectionTitleSx = { fontSize: 15, fontWeight: 700, color: '#173E75' };
 const primaryBtnSx = {
   minHeight: 34,
   px: 1.75,
-  bgcolor: '#0788B8',
+  bgcolor: '#00658A',
   borderRadius: '6px',
   boxShadow: 'none',
   textTransform: 'none',
@@ -45,7 +45,7 @@ const outlineBtnSx = {
   borderColor: '#B9CBD8',
   color: '#173E75',
   bgcolor: '#FFFFFF',
-  '&:hover': { borderColor: '#0788B8', bgcolor: '#F1F7FB' },
+  '&:hover': { borderColor: '#00658A', bgcolor: '#F1F7FB' },
 };
 
 export default function LearnerCodeSettings() {

@@ -1,4 +1,4 @@
-.learner-scorecard { min-width:0; border-color:var(--table-border-color) !important; border-radius:10px !important; background:var(--surface-bg); box-shadow:0 2px 6px rgba(18,59,98,.07); overflow:hidden; }
+.learner-scorecard { min-width:0; border-color:var(--border-light, #CBD5E1) !important; border-radius:var(--control-radius, 4px) !important; background:var(--surface-bg); box-shadow:none; overflow:hidden; }
 .lsc-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; padding:16px; border-bottom:1px solid var(--table-border-color); }
 .lsc-heading h2 { margin:0; color:var(--secondary); font-size:15px; font-weight:700; line-height:1.5; }
 .lsc-heading p,.lsc-curriculum p { margin:3px 0 0; color:var(--text-secondary); font-size:12px; line-height:1.5; }

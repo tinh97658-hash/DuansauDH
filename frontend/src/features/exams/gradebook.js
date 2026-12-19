@@ -89,8 +89,8 @@ export const visibleGradeRows = (rows, mode, query) => {
 };
 export const displayGradeDate = formatDate;
 export const gradebookColumns = (blank = false) => [
-  { key: "index", label: "STT", width: 45, minWidth: 40, align: "center" },
-  { key: "code", label: "Mã HV", width: 140 }, { key: "lastName", label: "Họ đệm", width: 150 },
+  { key: "index", label: "STT", width: 56, minWidth: 52, align: "center" },
+  { key: "code", label: "Mã HV", width: 162, minWidth: 145 }, { key: "lastName", label: "Họ đệm", width: 150 },
   { key: "firstName", label: "Tên", width: 85 }, { key: "dob", label: "Ngày sinh", width: 110, align: "center" },
   { key: "gender", label: "Giới tính", width: 75, align: "center" },
   { key: "eligible", label: "Tư cách", width: 140, minWidth: 120, align: "center" }, { key: "exempt", label: "Miễn thi", width: 85, align: "center" },

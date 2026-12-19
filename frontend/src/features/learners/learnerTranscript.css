@@ -7,7 +7,7 @@
 .transcript-dialog .transcript-export-settings { padding:16px 0; border-top:1px solid var(--table-border-color); }
 .transcript-dialog .transcript-section-label { display:block; margin-bottom:8px; color:var(--text-secondary); font-size:12px; font-weight:600; }
 .transcript-dialog .transcript-format-options { gap:12px; }
-.transcript-dialog .transcript-format-option { box-sizing:border-box; height:46px; min-width:136px; margin:0; padding:0 12px; border:1px solid var(--table-border-color); border-radius:8px; background:var(--surface-bg); transition:background .15s,border-color .15s; }
+.transcript-dialog .transcript-format-option { box-sizing:border-box; height:46px; min-width:136px; margin:0; padding:0 12px; border:1px solid var(--table-border-color); border-radius:var(--control-radius, 4px); background:var(--surface-bg); transition:background .15s,border-color .15s; }
 .transcript-dialog .transcript-format-option:hover { border-color:var(--primary); background:var(--table-hover-bg); }
 .transcript-dialog .transcript-format-option.is-selected { border-color:var(--primary); background:var(--primary-light); }
 .transcript-dialog .transcript-format-option:focus-within { outline:2px solid var(--primary); outline-offset:2px; }
@@ -27,10 +27,10 @@
 .transcript-dialog .MuiCheckbox-root.Mui-checked,.transcript-dialog .MuiCheckbox-root.MuiCheckbox-indeterminate { color:var(--primary); }
 .transcript-dialog .transcript-selection-count { color:var(--text-secondary); font-size:12px; white-space:nowrap; }
 .transcript-dialog .transcript-selection-count strong { color:var(--secondary); font-weight:600; }
-.transcript-dialog .transcript-export-button { min-height:38px; margin-left:auto; padding:8px 16px; border-radius:8px; background:var(--primary); color:var(--surface-bg); font-size:13px; font-weight:600; text-transform:none; white-space:nowrap; }
-.transcript-dialog .transcript-export-button:hover { background:var(--secondary); }
+.transcript-dialog .transcript-export-button { min-height:38px; margin-left:auto; padding:8px 16px; border-radius:var(--control-radius, 4px); background:var(--primary); color:var(--surface-bg); font-size:13px; font-weight:600; text-transform:none; white-space:nowrap; }
+.transcript-dialog .transcript-export-button:hover { background:var(--primary-dark); }
 .transcript-dialog .transcript-export-button.Mui-disabled { background:var(--table-border-color); color:var(--text-secondary); cursor:not-allowed; }
-.transcript-dialog .transcript-search .MuiOutlinedInput-root { height:40px; border-radius:8px; font-size:13px; }
+.transcript-dialog .transcript-search .MuiOutlinedInput-root { height:40px; border-radius:var(--control-radius, 4px); font-size:13px; }
 .transcript-dialog .transcript-search .MuiOutlinedInput-notchedOutline { border-color:var(--table-border-color); }
 .transcript-dialog .transcript-search .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline { border-color:var(--text-secondary); }
 .transcript-dialog .transcript-search .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline { border-color:var(--primary); border-width:1px; }
@@ -48,13 +48,13 @@
 .transcript-dialog .transcript-student-label strong { color:var(--secondary); font-weight:600; overflow-wrap:anywhere; }
 .transcript-dialog .transcript-student-label > span { color:var(--text-primary); overflow-wrap:anywhere; }
 .transcript-dialog .transcript-preview-action { flex:none; }
-.transcript-dialog .transcript-preview-button { min-height:36px; padding:6px 8px; border-radius:6px; color:var(--primary); font-size:12px; text-transform:none; white-space:nowrap; }
+.transcript-dialog .transcript-preview-button { min-height:36px; padding:6px 8px; border-radius:var(--control-radius, 4px); color:var(--primary); font-size:12px; text-transform:none; white-space:nowrap; }
 .transcript-dialog .transcript-preview-button:hover { background:var(--primary-light); }
 .transcript-dialog .transcript-preview-button .MuiSvgIcon-root { font-size:18px; }
 .transcript-dialog .transcript-roster-row small { flex-basis:100%; color:var(--text-secondary); padding-left:36px; font-size:12px; }
 .transcript-dialog .transcript-empty { display:flex; align-items:center; justify-content:center; gap:12px; padding:24px 0; margin:0; color:var(--text-secondary); font-size:13px; }
 .transcript-dialog .transcript-dialog-footer { flex:none; padding:12px 24px; border-top:1px solid var(--table-border-color); }
-.transcript-dialog .transcript-dialog-footer .MuiButton-root { border-radius:6px; color:var(--text-secondary); text-transform:none; }
+.transcript-dialog .transcript-dialog-footer .MuiButton-root { border-radius:var(--control-radius, 4px); color:var(--text-secondary); text-transform:none; }
 @media (max-width:600px) {
   .transcript-dialog .MuiDialog-paper { margin:16px; width:calc(100% - 32px); max-height:calc(100% - 32px); }
   .transcript-dialog .transcript-dialog-heading { padding:16px; font-size:16px; }

@@ -27,6 +27,20 @@ export const AUDIT_ACTION_LABELS = {
   "role.update": "Cập nhật vai trò",
   "role.permissions.update": "Cập nhật quyền vai trò",
   "role.delete": "Xóa vai trò",
+  "scheduling.teaching_sessions.create": "Tạo buổi giảng dạy",
+  "scheduling.teaching_sessions.update": "Cập nhật buổi giảng dạy",
+  "scheduling.teaching_sessions.delete": "Xóa buổi giảng dạy",
+  "scheduling.teaching_sessions.confirm": "Xác nhận buổi giảng dạy",
+  "scheduling.course_offerings.create": "Tạo lớp học phần",
+  "scheduling.course_offerings.update": "Cập nhật lớp học phần",
+  "scheduling.course_offerings.delete": "Xóa lớp học phần",
+  "learnercode.issue": "Cấp mã học viên",
+  "learnercode.config.update": "Cập nhật quy tắc mã học viên",
+  "gradebook.save": "Lưu bảng điểm",
+  "gradebook.submit": "Nộp bảng điểm",
+  "gradebook.approve": "Phê duyệt bảng điểm",
+  "admission.evaluate": "Đánh giá hồ sơ tuyển sinh",
+  "admission.admit": "Duyệt trúng tuyển",
 };
 
 export const roleLabel = (code, name) => name || ROLE_LABELS[code] || code || "—";
@@ -114,6 +128,9 @@ export const TABLE_LABELS = {
   doctoral_defenses: "Bảo vệ luận án",
   doctoral_reviews: "Phản biện luận án",
   study_leaves: "Bảo lưu",
+  lecturer_payments: "Thanh toán giảng viên",
+  notifications: "Thông báo",
+  learner_code_configs: "Quy tắc mã học viên",
   sessions: "Phiên đăng nhập",
   sequelize_meta: "Metadata migration",
 };

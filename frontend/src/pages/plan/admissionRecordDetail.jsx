@@ -163,7 +163,7 @@ const inputSx = {
     fontSize: "13px",
     "& fieldset": { borderColor: "#CBD5E1" },
     "&:hover fieldset": { borderColor: "#94A3B8" },
-    "&.Mui-focused fieldset": { borderColor: "#0788B8", borderWidth: "1.5px" },
+    "&.Mui-focused fieldset": { borderColor: "#00658A", borderWidth: "1.5px" },
   },
   "& .MuiInputBase-input": {
     py: "7px",
@@ -177,7 +177,7 @@ const selectSx = {
   fontSize: "13px",
   "& .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#94A3B8" },
-  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#0788B8", borderWidth: "1.5px" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#00658A", borderWidth: "1.5px" },
   "& .MuiSelect-select": { py: "7px", px: "10px" },
 };
 
@@ -187,7 +187,7 @@ const sectionCardSx = {
   borderColor: "#DFE4E8",
   borderRadius: "6px",
   mb: 2.5,
-  boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
+  boxShadow: "none",
 };
 
 const sectionTitleSx = {
@@ -917,7 +917,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
           </Button>
 
           <Tooltip title="Tải lại dữ liệu">
-            <span><IconButton size="small" onClick={fetchData} disabled={loading} sx={{ border: "1px solid #DFE4E8", borderRadius: "4px", p: "6px" }}>
+            <span><IconButton aria-label="Tải lại dữ liệu" size="small" onClick={fetchData} disabled={loading} sx={{ border: "1px solid #DFE4E8", borderRadius: "4px", p: "6px" }}>
               <ArrowPathIcon fontSize="small" sx={{ color: "var(--icon-muted)" }} />
             </IconButton></span>
           </Tooltip>
@@ -936,7 +936,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                     fontWeight: 700,
                     fontSize: 12,
                     bgcolor: "#EBF5FB",
-                    color: "#0788B8",
+                    color: "#00658A",
                     borderRadius: "3px",
                     height: 24,
                   }}
@@ -1030,7 +1030,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
             sx={{
               height: 34,
               px: 2.5,
-              bgcolor: isDirty ? "#16A34A" : "#2563EB",
+              bgcolor: isDirty ? "#16A34A" : "#00658A",
               fontSize: 13,
               fontWeight: 700,
               textTransform: "none",
@@ -1049,7 +1049,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
       {/* ========================================================================= */}
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", py: 14, bgcolor: "#FFFFFF", borderRadius: "6px", border: "1px solid #DFE4E8" }}>
-          <CircularProgress size={38} sx={{ color: "#0788B8", mr: 2 }} />
+          <CircularProgress size={38} sx={{ color: "#00658A", mr: 2 }} />
           <Typography variant="body2" sx={{ color: "#607486", fontWeight: 600 }}>Đang tải dữ liệu hồ sơ tuyển sinh...</Typography>
         </Box>
       ) : !formData ? (
@@ -1057,7 +1057,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
           <Typography variant="h6" sx={{ color: "#B52D2D", fontWeight: 700, mb: 1 }}>
             Không tìm thấy thông tin hồ sơ tuyển sinh!
           </Typography>
-          <Button variant="contained" size="small" onClick={() => navigate(returnPath)} sx={{ bgcolor: "#0788B8", mt: 1 }}>
+          <Button variant="contained" size="small" onClick={() => navigate(returnPath)} sx={{ bgcolor: "#00658A", mt: 1 }}>
             Trở về danh sách hồ sơ
           </Button>
         </Paper>
@@ -1360,7 +1360,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.06)",
+                    boxShadow: "none",
                     mb: 1.5,
                   }}
                 >
@@ -1386,15 +1386,15 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                       fontSize: 12,
                       fontWeight: 600,
                       textTransform: "none",
-                      borderColor: "#0788B8",
-                      color: "#0788B8",
+                      borderColor: "#00658A",
+                      color: "#00658A",
                       height: 28,
                     }}
                   >
                     Chọn ảnh
                   </Button>
                   {formData.photo && (
-                    <IconButton size="small" color="error" onClick={handleRemovePhoto} sx={{ border: "1px solid #FCA5A5", borderRadius: "4px", p: "3px" }}>
+                    <IconButton aria-label="Xóa ảnh" title="Xóa ảnh" size="small" color="error" onClick={handleRemovePhoto} sx={{ border: "1px solid #FCA5A5", borderRadius: "4px", p: "3px" }}>
                       <TrashIcon fontSize="small" />
                     </IconButton>
                   )}
@@ -1634,7 +1634,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                 />
               </Box>
 
-              {record.trainingLevel === "Thạc sĩ" && <Box sx={{ gridColumn: "1 / -1", p: 1.5, border: "1px solid #D7E4EE", borderRadius: "8px" }}>
+              {record.trainingLevel === "Thạc sĩ" && <Box sx={{ gridColumn: "1 / -1", p: 1.5, border: "1px solid #D7E4EE", borderRadius: "4px" }}>
                 <Typography fontWeight={700} mb={0.5}>Xác nhận học phí nhập học</Typography>
                 <AdmissionTuitionCheckbox record={record} showDetails disabled={!isAdmin || saving || isDirty} onBusyChange={setSaving} onSaved={(updated) => {
                   setRecord(updated);
@@ -1650,7 +1650,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                     <Checkbox
                       checked={formData.isExemptForeignLanguage}
                       onChange={(e) => setFormData((p) => ({ ...p, isExemptForeignLanguage: e.target.checked }))}
-                      sx={{ color: "#0788B8", "&.Mui-checked": { color: "#0788B8" } }}
+                      sx={{ color: "#00658A", "&.Mui-checked": { color: "#00658A" } }}
                     />
                   }
                   label={<Typography sx={{ fontSize: 13, fontWeight: 700, color: "#1E293B" }}>Thí sinh được miễn thi môn Ngoại ngữ (Có chứng chỉ quốc tế đạt chuẩn)</Typography>}
@@ -1860,7 +1860,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                               },
                             }));
                           }}
-                          sx={{ color: "#0788B8", "&.Mui-checked": { color: "#16A34A" }, py: 0.5 }}
+                          sx={{ color: "#00658A", "&.Mui-checked": { color: "#16A34A" }, py: 0.5 }}
                         />
                       }
                       label={<Typography sx={{ fontSize: 12.5, fontWeight: isChecked ? 700 : 500, color: isChecked ? "#15803D" : "#334155" }}>{doc.label}</Typography>}
@@ -1902,7 +1902,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
               onClick={handleSave}
               disabled={saving || !isDirty}
               sx={{
-                bgcolor: isDirty ? "#16A34A" : "#2563EB",
+                bgcolor: isDirty ? "#16A34A" : "#00658A",
                 textTransform: "none",
                 fontWeight: 700,
                 px: 3,

@@ -1,8 +1,8 @@
 /* Candidate widths are controlled by ResizableTable; member widths remain fixed. */
-.assignment-page{--assignment-navy:#17324d;--assignment-border:var(--table-border-color,#d7e4ee);--assignment-brand:var(--primary-dark,#056a8f);--assignment-slate:var(--text-secondary,#607486);--assignment-teal:#087e86;background:#f5f8fb}
-@layer app-square-corners{
-  .assignment-page .assignment-discipline-card,.assignment-page .assignment-panel,.assignment-page .assignment-filters,.assignment-page .assignment-capacity,.assignment-page .assignment-operational-alert{border-radius:0!important}
-  .assignment-page .assignment-summary-total,.assignment-page .assignment-summary-count{border-radius:0!important}
+.assignment-page{--assignment-navy:var(--secondary,#173e75);--assignment-border:var(--border-light,#cbd5e1);--assignment-brand:var(--primary-dark,#004d6b);--assignment-slate:var(--text-secondary,#354959);--assignment-teal:var(--primary,#00658a);background:var(--canvas-bg,#f7f8fa)}
+@layer app-shape-system{
+  .assignment-page .assignment-discipline-card,.assignment-page .assignment-panel,.assignment-page .assignment-filters,.assignment-page .assignment-capacity,.assignment-page .assignment-operational-alert,
+  .assignment-page .assignment-summary-total,.assignment-page .assignment-summary-count{border-radius:var(--control-radius,4px) !important}
 }
 .assignment-page .assignment-summary{border:0;background:transparent;box-shadow:none;overflow:visible}
 .assignment-summary-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:4px 0 14px}
@@ -29,7 +29,7 @@
 .assignment-summary-major:hover .assignment-summary-count,.assignment-summary-major:focus-visible .assignment-summary-count{color:var(--assignment-teal)}
 .assignment-summary-major:hover .assignment-summary-action>svg{color:var(--assignment-brand);transform:translateX(2px)}
 .assignment-summary-major:focus-visible .assignment-summary-action>svg{color:var(--assignment-brand)}
-.assignment-summary-major:focus-visible{background:var(--primary-light,#ebf5fb);outline:2px solid var(--primary,#0788b8);outline-offset:-2px}
+.assignment-summary-major:focus-visible{background:var(--primary-light,#ebf5fb);outline:2px solid var(--primary,var(--primary,#00658A));outline-offset:-2px}
 .assignment-summary-empty{padding:20px 16px;text-align:center;background:#fff;border:1px solid var(--assignment-border)}
 .assignment-summary-empty>svg{width:24px;height:24px;color:var(--icon-success);margin-bottom:6px}
 .assignment-summary-empty .MuiTypography-caption{display:block;margin:4px auto 0;font-size:12px}
@@ -57,24 +57,24 @@
 .assignment-table .MuiTableCell-paddingCheckbox{padding:4px;vertical-align:middle}
 .assignment-table .MuiTableCell-head{vertical-align:middle}
 .assignment-table .MuiTypography-body2{font-size:inherit;line-height:inherit}
-.assignment-table .assignment-select-col{width:42px}
-.assignment-table .assignment-index-col{width:32px}
-.assignment-table .assignment-action-col{width:40px}
-.assignment-table .assignment-code-col{width:104px}
-.assignment-table .assignment-family-col{width:150px}
-.assignment-table .assignment-name-col{width:76px}
+.assignment-table .assignment-select-col{width:44px}
+.assignment-table .assignment-index-col{width:calc(46px * var(--app-text-scale, 1))}
+.assignment-table .assignment-action-col{width:44px}
+.assignment-table .assignment-code-col{width:calc(120px * var(--app-text-scale, 1))}
+.assignment-table .assignment-family-col{width:155px}
+.assignment-table .assignment-name-col{width:calc(88px * var(--app-text-scale, 1))}
 .assignment-table .assignment-dob-col{width:100px}
 .assignment-table .assignment-gender-col{width:70px}
 .assignment-table .assignment-tuition-col{width:120px}
 .assignment-table .assignment-group-col{width:124px}
 .assignment-table .assignment-status{height:22px;font-size:11px;max-width:100%}
 .assignment-table .assignment-status .MuiChip-label{padding:0 6px;overflow:visible;text-overflow:clip}
-.assignment-members .assignment-code-col{width:100px}
-.assignment-members .assignment-family-col{width:145px}
-.assignment-members .assignment-name-col{width:70px}
+.assignment-members .assignment-code-col{width:calc(124px * var(--app-text-scale, 1))}
+.assignment-members .assignment-family-col{width:150px}
+.assignment-members .assignment-name-col{width:calc(92px * var(--app-text-scale, 1))}
 .assignment-table .assignment-nowrap{white-space:nowrap}
 .assignment-table .assignment-code{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
-.assignment-table .assignment-name,.assignment-table .assignment-wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;white-space:normal}
+.assignment-table .assignment-name,.assignment-table .assignment-wrap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;word-break:normal;white-space:normal}
 .assignment-table .assignment-wrap{-webkit-line-clamp:3}
 .assignment-members .assignment-action{position:sticky;right:0;z-index:1;background:#fff;white-space:nowrap;vertical-align:middle;box-shadow:-1px 0 0 var(--table-row-border-color)}
 .assignment-members th.assignment-action{z-index:3;background:var(--table-header-bg)}

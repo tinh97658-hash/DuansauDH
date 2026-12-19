@@ -5,8 +5,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
 import BulkAdmissionWorkflow from "../../features/admission/BulkAdmissionWorkflow";
-import { createScoreTemplate, parseScoreExcel, readExcelFile } from "../../features/admission/admissionExcel";
-jest.mock("../../features/admission/admissionExcel", () => ({ createScoreTemplate: jest.fn(), parseScoreExcel: jest.fn(), readExcelFile: jest.fn(), EXCEL_MIME: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+import { createScoreTemplate, inspectScoreExcel, readExcelFile } from "../../features/admission/admissionExcel";
+jest.mock("../../features/admission/admissionExcel", () => ({ createScoreTemplate: jest.fn(), inspectScoreExcel: jest.fn(), readExcelFile: jest.fn(), EXCEL_MIME: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
 vi.mock("axios", () => ({ default: { put: vi.fn(), post: vi.fn(), defaults: {} } }));
 const row = { admissionRecordId: "record-1", code: "HS001", fullName: "Nguyễn Văn An", birthYear: 1996, gender: "Nam", phone: "0900000001", email: "demo@example.com", version: 0, total: null, decision: "pending", stale: false, meetsCutoff: null };
 const data = { round: { id: "round-1", majorThresholds: [{ majorId: "major-1", cutoff: 15 }] }, rows: [row], admittedCount: 0 };
@@ -16,7 +16,13 @@ beforeEach(() => {
   jest.clearAllMocks(); axios.put.mockResolvedValue({ data: { savedCount: 1 } });
   createScoreTemplate.mockResolvedValue(new Uint8Array([1, 2]));
   readExcelFile.mockResolvedValue(new Uint8Array([1, 2]));
-  parseScoreExcel.mockResolvedValue({ rows: [{ admissionRecordId: "record-1", score: 16.5, version: 0 }], skippedCount: 0 });
+  inspectScoreExcel.mockResolvedValue({
+    headers: ["Mã hồ sơ", "Họ tên", "Tổng điểm (0–20)"],
+    previewRows: [{ rowNumber: 2, code: "HS001", fullName: "Nguyễn Văn An", majorName: "CNTT", currentScore: null, rawScore: "16.5" }],
+    validRows: [{ rowNumber: 2, admissionRecordId: "record-1", code: "HS001", fullName: "Nguyễn Văn An", majorName: "CNTT", currentScore: null, score: 16.5, version: 0 }],
+    errorRows: [],
+    skippedCount: 0,
+  });
   URL.createObjectURL = jest.fn(() => "blob:sample"); URL.revokeObjectURL = jest.fn();
 });
 it("hiển thị năm sinh, giới tính và liên hệ của hồ sơ", () => {
@@ -60,17 +66,24 @@ it("lưu điểm hàng loạt kèm phiên bản và khóa xét tuyển khi chưa
   await screen.findByText(/Đã lưu điểm của 1 hồ sơ/);
   expect(axios.post).not.toHaveBeenCalled();
 });
-it("import file Excel hợp lệ tự lưu hàng loạt và không đổi trạng thái", async () => {
+it("import file Excel hợp lệ qua 3 bước Xem trước -> Kiểm tra -> Xác nhận rồi mới lưu", async () => {
   mount(); const file = new File(["xlsx"], "diem.xlsx");
+  fireEvent.click(screen.getByRole("button", { name: "Import từ file Excel" }));
   fireEvent.change(screen.getByLabelText("Chọn file Excel nhập điểm"), { target: { files: [file] } });
+  await screen.findByRole("table", { name: "Xem trước điểm đọc từ Excel" });
+  expect(axios.put).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Kiểm tra dữ liệu/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Tiếp tục: Xác nhận/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Xác nhận lưu/ }));
   await screen.findByText(/Đã import và lưu điểm 1 hồ sơ/);
   expect(readExcelFile).toHaveBeenCalledWith(file);
-  expect(parseScoreExcel).toHaveBeenCalledWith(expect.any(Uint8Array), "round-1", data.rows);
+  expect(inspectScoreExcel).toHaveBeenCalledWith(expect.any(Uint8Array), "round-1", data.rows);
   expect(axios.put).toHaveBeenCalledWith(expect.stringContaining("/round-1/scores"), { rows: [{ admissionRecordId: "record-1", score: 16.5, version: 0 }] }, { withCredentials: true });
   expect(axios.post).not.toHaveBeenCalled();
 });
 it("file sai bị chặn trước khi ghi bất kỳ điểm nào", async () => {
-  parseScoreExcel.mockRejectedValue(new Error("File mẫu thuộc đợt xét tuyển khác.")); mount();
+  inspectScoreExcel.mockRejectedValue(new Error("File mẫu thuộc đợt xét tuyển khác.")); mount();
+  fireEvent.click(screen.getByRole("button", { name: "Import từ file Excel" }));
   fireEvent.change(screen.getByLabelText("Chọn file Excel nhập điểm"), { target: { files: [new File(["xlsx"], "diem.xlsx")] } });
   await screen.findByText("File mẫu thuộc đợt xét tuyển khác.");
   expect(axios.put).not.toHaveBeenCalled();

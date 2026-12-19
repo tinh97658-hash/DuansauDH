@@ -47,7 +47,7 @@ const compactControlSx = {
     fontWeight: 500,
     "& fieldset": { borderColor: "#c5d1db" },
     "&:hover fieldset": { borderColor: "#8fa6b9" },
-    "&.Mui-focused fieldset": { borderColor: "var(--primary, #0788B8)", borderWidth: "1.5px" },
+    "&.Mui-focused fieldset": { borderColor: "var(--primary, #00658A)", borderWidth: "1.5px" },
   },
   "& .MuiOutlinedInput-input": {
     height: "auto",
@@ -314,7 +314,7 @@ const ClassGroupCreateDialog = ({ majors, initialValues, initialDisciplineId = "
                 || Boolean(dialogScopeError)
                 || dialogScopeLoading
               ))}
-              sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#0788B8", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
+              sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#00658A", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
             >
               {saving ? "Đang lưu..." : editingId ? "Lưu nhóm" : `Tạo ${form.count || 0} nhóm`}
             </Button>
@@ -327,7 +327,7 @@ const ClassGroupCreateDialog = ({ majors, initialValues, initialDisciplineId = "
             <Stack spacing="14px">
               {canAssign ? <ResponsibleStaffSelect value={form.responsibleStaffId} onChange={responsibleStaffId => setForm(previous => ({ ...previous, responsibleStaffId }))} disabled={saving} />
                 : <Typography variant="body2">Chuyên viên phụ trách: {initialValues.responsibleStaff?.name || "Chưa phân công"}</Typography>}
-              <Box sx={{ p: 1.75, border: "1px solid #d7e1e8", borderRadius: "8px", backgroundColor: "#fbfcfd" }}>
+              <Box sx={{ p: 1.75, border: "1px solid #d7e1e8", borderRadius: "4px", backgroundColor: "#fbfcfd" }}>
                 <Stack spacing="13px">
                   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) minmax(0, 1.4fr) minmax(120px, .7fr)" }, gap: 1.5 }}>
                     <CompactField label="NGÀNH" htmlFor="edit-discipline">
@@ -451,7 +451,7 @@ const ClassGroupCreateDialog = ({ majors, initialValues, initialDisciplineId = "
             </Stack>
           ) : (
             <Stack spacing="14px">
-              <Box sx={{ p: 1.75, border: "1px solid #d7e1e8", borderRadius: "8px", backgroundColor: "#fbfcfd" }}>
+              <Box sx={{ p: 1.75, border: "1px solid #d7e1e8", borderRadius: "4px", backgroundColor: "#fbfcfd" }}>
                 <Stack spacing="13px">
                   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) minmax(0, 1.4fr) minmax(120px, .7fr)" }, gap: 1.5 }}>
                     <CompactField label="NGÀNH" htmlFor="create-discipline">

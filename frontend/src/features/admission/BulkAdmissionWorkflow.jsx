@@ -11,7 +11,8 @@ import ResizableTable from "../../components/ResizableTable";
 import { useReportExport } from "../../components/ReportExportContext";
 import { tableReport } from "../../utils/reportExport";
 import { getMockConfirmResult } from "../../utils/confirmHelper";
-import { createScoreTemplate, EXCEL_MIME, parseScoreExcel, readExcelFile } from "./admissionExcel";
+import { createScoreTemplate, EXCEL_MIME } from "./admissionExcel";
+import AdmissionScoreImportDialog from "./AdmissionScoreImportDialog";
 
 const options = { withCredentials: true };
 const PAGE_SIZE = 15;
@@ -39,7 +40,7 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
   const pageRows = visibleRows.slice(pageStart, pageStart + PAGE_SIZE);
   useEffect(() => { setPage(1); }, [paginationKey, data.round.id]);
   const [drafts, setDrafts] = useState({});
-  const fileInput = useRef(null);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [preview, setPreview] = useState(null);
   const [selected, setSelected] = useState([]);
   const [pending, setBusy] = useState(false);
@@ -100,16 +101,11 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     notify.success(`Đã tải file mẫu với ${visibleRows.length} hồ sơ đang hiển thị. Điền cột Tổng điểm rồi chọn Import từ file Excel.`);
   });
-  const importFile = (event) => {
-    const file = event.target.files?.[0]; event.target.value = "";
-    if (!file) return;
-    run(async () => {
-      const buffer = await readExcelFile(file);
-      const imported = await parseScoreExcel(buffer, data.round.id, data.rows);
-      await axios.put(`${API_BASE_URL}/plan/admission-rounds/${data.round.id}/scores`, { rows: imported.rows }, options);
-      await onRefresh(); setDrafts({});
-      notify.success(`Đã import và lưu điểm ${imported.rows.length} hồ sơ.${imported.skippedCount ? ` Bỏ qua ${imported.skippedCount} dòng chưa điền điểm hoặc đã duyệt giữ nguyên điểm.` : ""} Bấm Xét tuyển để xem danh sách đạt ngưỡng.`);
-    });
+  const saveImportedScores = async (rows, skippedCount) => {
+    await axios.put(`${API_BASE_URL}/plan/admission-rounds/${data.round.id}/scores`, { rows }, options);
+    await onRefresh();
+    setDrafts({});
+    notify.success(`Đã import và lưu điểm ${rows.length} hồ sơ.${skippedCount ? ` Bỏ qua ${skippedCount} dòng chưa điền điểm hoặc đã duyệt giữ nguyên điểm.` : ""} Bấm Xét tuyển để xem danh sách đạt ngưỡng.`);
   };
   const handleRecordClick = (event, to) => {
     if (dirty || thresholdsDirty) {
@@ -133,9 +129,8 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
         {(admin || recordViewControl) && <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
           {admin && <>
           <Button variant="outlined" disabled={busy || dirty || !visibleRows.length} onClick={downloadTemplate} sx={{ borderRadius: "4px" }}>Tải file Excel mẫu</Button>
-          <Button variant="outlined" disabled={busy || dirty} onClick={() => fileInput.current?.click()} sx={{ borderRadius: "4px" }}>Import từ file Excel</Button>
-          <input ref={fileInput} type="file" accept={`.xlsx,${EXCEL_MIME}`} aria-label="Chọn file Excel nhập điểm" hidden disabled={busy || dirty} onChange={importFile} />
-          <Button variant="contained" disabled={busy || !dirty} onClick={save} sx={{ borderRadius: "4px", bgcolor: "#0788B8", "&:hover": { bgcolor: "#056A8F" } }}>Lưu điểm hàng loạt{dirty ? ` (${Object.keys(drafts).length})` : ""}</Button>
+          <Button variant="outlined" disabled={busy || dirty} onClick={() => setImportDialogOpen(true)} sx={{ borderRadius: "4px" }}>Import từ file Excel</Button>
+          <Button variant="contained" disabled={busy || !dirty} onClick={save} sx={{ borderRadius: "4px", bgcolor: "var(--primary, #00658A)", "&:hover": { bgcolor: "var(--primary-dark, #004D6B)" } }}>Lưu điểm hàng loạt{dirty ? ` (${Object.keys(drafts).length})` : ""}</Button>
           <Button variant="contained" color="success" disabled={busy || dirty || thresholdsDirty || !(data.round.majorThresholds || []).some((entry) => entry.cutoff != null)} onClick={evaluate} sx={{ borderRadius: "4px" }}>Xét tuyển</Button>
           </>}
           {recordViewControl}
@@ -153,7 +148,7 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
           {pageRows.map((row) => (
             <TableRow key={row.admissionRecordId} hover sx={{ "&:hover": { bgcolor: "#F5FAFE!important" }, "& td": { borderColor: "#E2EBF2" } }}>
               <TableCell>{row.code || "Chưa có mã"}</TableCell>
-              <TableCell><Button component={Link} to={`/plan/admission-records/${row.admissionRecordId}?tab=admission`} onClick={(event) => handleRecordClick(event, `/plan/admission-records/${row.admissionRecordId}?tab=admission`)} sx={{ textTransform: "none", fontWeight: 600, color: "var(--primary, #0788B8)" }}>{row.fullName}</Button></TableCell>
+              <TableCell><Button component={Link} to={`/plan/admission-records/${row.admissionRecordId}?tab=admission`} onClick={(event) => handleRecordClick(event, `/plan/admission-records/${row.admissionRecordId}?tab=admission`)} sx={{ textTransform: "none", fontWeight: 600, color: "var(--primary, #00658A)" }}>{row.fullName}</Button></TableCell>
               <TableCell align="center">{row.birthYear ?? "—"}</TableCell>
               <TableCell align="center">{row.gender || "—"}</TableCell>
               <TableCell>{row.majorName}</TableCell>
@@ -183,7 +178,7 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
       actions={
         <>
           <Button disabled={busy} onClick={() => setPreview(null)} color="inherit" sx={{ minHeight: 36, px: 2, py: 0.75, border: "1px solid #c5d1db", borderRadius: "4px", color: "#435b72", fontSize: "12.5px", fontWeight: 600 }}>Hủy</Button>
-          <Button variant="contained" disabled={busy || !selected.length} onClick={confirm} sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#0788B8", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}>Đồng ý duyệt</Button>
+          <Button variant="contained" disabled={busy || !selected.length} onClick={confirm} sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#00658A", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}>Đồng ý duyệt</Button>
         </>
       }
     >
@@ -224,6 +219,14 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
         <Typography variant="body2" sx={{ fontWeight: 600 }}>Đã chọn {selected.length} hồ sơ.</Typography>
       </Stack>}
     </AppDialog>
+
+    <AdmissionScoreImportDialog
+      open={importDialogOpen}
+      round={data.round}
+      records={data.rows}
+      onClose={() => setImportDialogOpen(false)}
+      onConfirmSave={saveImportedScores}
+    />
 
     <ConfirmDialog
       open={Boolean(navTarget)}

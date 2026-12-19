@@ -1,12 +1,12 @@
 ﻿/* University login, scoped to preserve application styles. */
 .vmu-login-root, .vmu-login-root * { box-sizing: border-box; }
-.vmu-login-root { --control-radius: 0px; width: 100%; min-height: 100svh; position: relative; isolation: isolate; overflow: hidden; background: #fff; color: #071b40; font-family: "Segoe UI", Arial, sans-serif; }
+.vmu-login-root { --control-radius: 4px; width: 100%; min-height: 100svh; position: relative; isolation: isolate; overflow: hidden; background: #fff; color: #071b40; font-family: var(--app-font-family, "Segoe UI", Arial, sans-serif); }
 .vmu-login-left { position: relative; z-index: 2; width: 42%; min-height: 100svh; padding: 11vh 1.55vw 5.3vh 4.88vw; display: flex; flex-direction: column; }
-.vmu-login-brand-header { position: relative; top: -44px; display: flex; align-items: center; gap: 14px; margin-left: -1.28vw; white-space: nowrap; }
+.vmu-login-brand-header { position: relative; top: -44px; display: flex; align-items: center; gap: 14px; margin-left: -1.28vw; padding-right: 24px; max-width: 100%; }
 .vmu-login-brand-logo { display: block; width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
-.vmu-login-brand-titles { border-left: 1px solid #aeb7c0; padding-left: 14px; }
-#root .vmu-login-brand-title { margin: 0; color: #071b40; font-size: clamp(15px, 1.42vw, 25px); line-height: 1.4; font-weight: 800; text-transform: uppercase; }
-.vmu-login-brand-sub { margin: 3px 0 0; color: #858b93; font-size: clamp(12px, 1.22vw, 20px); text-transform: uppercase; }
+.vmu-login-brand-titles { border-left: 1px solid #aeb7c0; padding-left: 14px; min-width: 0; }
+#root .vmu-login-brand-title { margin: 0; color: #071b40; font-size: clamp(14px, 1.22vw, 21px); line-height: 1.35; font-weight: 800; text-transform: uppercase; text-wrap: balance; }
+.vmu-login-brand-sub { margin: 3px 0 0; color: var(--text-secondary, #354959); font-size: clamp(11px, 1.05vw, 17px); text-transform: uppercase; }
 .vmu-login-body { width: 100%; margin-top: 65px; margin-left: -1.28vw; }
 #root .vmu-login-title { margin: 0 0 26px; color: #071b40; font-size: clamp(26px, 2.3vw, 38px); font-weight: 800; line-height: 1.3; letter-spacing: -1.2px; }
 .vmu-login-field { margin-bottom: 21px; }
@@ -14,7 +14,7 @@
 .vmu-login-label { font-size: 18px; font-weight: 700; }
 .vmu-login-field-hint { padding: 2px 11px; background: #f3f6fa; color: #617082; font-size: 14px; }
 .vmu-login-input-wrap { position: relative; display: flex; align-items: center; }
-.vmu-login-input { width: 100%; height: 53px; padding: 0 52px 0 69px; border: 1px solid #dce2eb; background: #eaf0fc; color: #17212e; font-size: 20px; outline: none; transition: box-shadow .2s, border-color .2s; }
+.vmu-login-input { width: 100%; height: 53px; padding: 0 52px 0 69px; border: 1px solid var(--border-color, #7C90A3); background: #F8FAFC; color: var(--text-primary, #102333); font-size: 20px; outline: none; transition: box-shadow .2s, border-color .2s, background-color .2s; }
 /* Chromium can give autofilled text a smaller first-line font after blur. */
 #root .vmu-login-input { --login-input-font-size: 20px; font-size: var(--login-input-font-size) !important; font-weight: 400; line-height: 1.5; }
 #root .vmu-login-input::placeholder { font-size: var(--login-input-font-size); }
@@ -24,14 +24,14 @@
   font-size: var(--login-input-font-size) !important;
   font-weight: 400;
 }
-.vmu-login-input::placeholder { color: #17212e; opacity: 1; }
-.vmu-login-input:hover { border-color: #a9bdd6; }
-.vmu-login-input:focus { border-color: #1872bd; box-shadow: 0 0 0 3px #1872bd20; }
+.vmu-login-input::placeholder { color: var(--text-muted, #526576); opacity: 1; }
+.vmu-login-input:hover { border-color: var(--primary, #00658A); }
+.vmu-login-input:focus { border-color: var(--primary, #00658A); background: #FFFFFF; box-shadow: 0 0 0 3px rgba(0, 101, 138, 0.16); }
 .vmu-login-input-icon { position: absolute; left: 22px; color: var(--icon-muted); pointer-events: none; }
-.vmu-login-input-toggle { position: absolute; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: #607287; cursor: pointer; }
-.vmu-login-input-toggle:hover { background: #dbe5f5; }
-.vmu-login-submit { position: relative; display: flex; align-items: center; justify-content: center; gap: 38px; width: 100%; height: 55px; margin-top: -3px; border: 1px solid #0e66b2; background: linear-gradient(105deg, #116cb5, #095cba); color: white; font-size: 22px; font-weight: 700; cursor: pointer; transition: filter .2s; }
-.vmu-login-submit:hover:not(:disabled) { filter: brightness(1.08); }
+.vmu-login-input-toggle { position: absolute; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: var(--text-secondary, #354959); cursor: pointer; }
+.vmu-login-input-toggle:hover { background: var(--primary-light, #EBF5FB); color: var(--primary, #00658A); }
+.vmu-login-submit { position: relative; display: flex; align-items: center; justify-content: center; gap: 38px; width: 100%; height: 55px; margin-top: -3px; border: 1px solid var(--primary, #00658A); background: var(--primary, #00658A); color: #FFFFFF; font-size: 20px; font-weight: 700; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.vmu-login-submit:hover:not(:disabled) { background: var(--primary-dark, #004D6B); border-color: var(--primary-dark, #004D6B); }
 .vmu-login-submit:disabled { opacity: .7; cursor: wait; }
 .vmu-login-submit-arrow { position: absolute; right: 20%; display: grid; place-items: center; }
 .vmu-login-submit-arrow svg { font-size: 28px; }
@@ -39,12 +39,12 @@
 @keyframes vmu-spin { to { transform: rotate(360deg); } }
 .vmu-login-status-box { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; margin: -8px 0 18px; border: 1px solid #7ec0df; border-left: 4px solid #00658a; border-radius: 6px; font-size: 14px; font-weight: 500; background: #e6f3fa; color: #0b3a53; }
 .vmu-login-status-text { min-width: 0; overflow-wrap: anywhere; }
-.vmu-login-status-code { flex-shrink: 0; padding: 4px 8px; border: 1px solid currentColor; font-family: monospace; font-size: 11px; font-weight: 700; }
+.vmu-login-status-code { display: none; }
 .vmu-login-status-box.status-error { color: #7f1d1d; background: #fdecec; border-color: #f5a3a3; border-left-color: #c81e1e; font-weight: 600; }
 .vmu-login-status-box.status-success { color: #0b5128; background: #e6f6ec; border-color: #7cd49e; border-left-color: #137b3b; font-weight: 600; }
 .vmu-login-google { width: 100%; padding: 12px; margin-top: 14px; border: 1px solid #dce2eb; background: white; color: #183b65; cursor: pointer; }
 .vmu-login-google span { margin-right: 8px; font-weight: 700; }
-.vmu-login-art { position: absolute; inset: 0 0 0 auto; width: 60.5%; height: 100%; clip-path: inset(2px 0 0); z-index: 0; }
+.vmu-login-art { position: absolute; inset: 0 0 0 auto; width: 60.5%; height: 100%; clip-path: inset(4px 0 0); z-index: 0; }
 .vmu-login-right { position: absolute; inset: 0 0 0 auto; width: 56%; pointer-events: none; }
 .vmu-login-right-top { position: absolute; top: 4.2vh; right: 2.6vw; display: flex; justify-content: flex-end; gap: 12px; }
 .vmu-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; white-space: nowrap; color: #314960; background: #ffffffdf; font-size: clamp(9px, .72vw, 12px); font-weight: 600; box-shadow: 0 2px 9px #3169950d; }
@@ -59,17 +59,19 @@
 .vmu-contact-label { color: #56616c; font-size: 10px; margin-bottom: 1px; }
 .vmu-contact-email { color: #163650; font-size: 14px; font-weight: 750; text-decoration: none; }
 .vmu-contact-email:hover { color: #0965b6; }
-.vmu-login-copyright { position: absolute; inset: auto 0 0; padding: 5px 12px 2px; text-align: center; color: #92989f; background: #ffffffed; font-size: 12px; z-index: 3; }
+.vmu-login-copyright { position: absolute; inset: auto 0 0; padding: 6px 12px 4px; text-align: center; color: var(--text-secondary, #354959); background: #fffffff2; font-size: 12px; font-weight: 500; z-index: 3; }
 .vmu-login-root button:focus-visible, .vmu-login-root a:focus-visible { outline: 3px solid #2586ce; outline-offset: 3px; }
-/* Override the global corner rule only inside login. */
-@layer app-square-corners {
-  .vmu-login-root .vmu-login-input, .vmu-login-root .vmu-login-submit, .vmu-login-root .vmu-login-status-box { border-radius: 0 !important; }
-  .vmu-login-root .vmu-login-google { border-radius: 12px !important; }
-  .vmu-login-root .vmu-pill { border-radius: 17px !important; }
-  .vmu-login-root .vmu-contact-card { border-radius: 0 !important; }
-  .vmu-login-root .vmu-login-field-hint { border-radius: 999px !important; }
-  .vmu-login-root .vmu-login-input-toggle { border-radius: 6px !important; }
-  .vmu-login-root .vmu-login-spinner { border-radius: 50% !important; }
+/* Unified Swiss Slate shape system inside login. */
+@layer app-shape-system {
+  .vmu-login-root .vmu-login-input,
+  .vmu-login-root .vmu-login-submit,
+  .vmu-login-root .vmu-login-status-box,
+  .vmu-login-root .vmu-contact-card,
+  .vmu-login-root .vmu-login-google,
+  .vmu-login-root .vmu-login-input-toggle { border-radius: var(--control-radius, 4px); }
+  .vmu-login-root .vmu-pill,
+  .vmu-login-root .vmu-login-field-hint { border-radius: 999px; }
+  .vmu-login-root .vmu-login-spinner { border-radius: 50%; }
 }
 @media (min-width: 1700px) { .vmu-login-body { margin-top: calc(6vh + 30px); } .vmu-login-field { margin-bottom: 30px; } }
 @media (max-width: 1150px) and (min-width: 761px) {
@@ -87,22 +89,22 @@
 }
 @media (max-width: 760px) {
   .vmu-login-root { display: flex; flex-direction: column; min-height: 100svh; }
-  .vmu-login-left { width: 100%; min-height: 70svh; padding: 35px 24px 24px; }
-  .vmu-login-brand-header { top: -8px; margin-left: 0; gap: 13px; white-space: normal; }
+  .vmu-login-left { width: 100%; min-height: auto; padding: 28px 20px 24px; }
+  .vmu-login-brand-header { top: 0; margin-left: 0; gap: 13px; white-space: normal; }
   .vmu-login-brand-logo { width: 48px; height: 48px; }
   .vmu-login-brand-titles { padding-left: 13px; }
   #root .vmu-login-brand-title { font-size: 15px; }
   .vmu-login-brand-sub { font-size: 12px; }
-  .vmu-login-body { max-width: 530px; margin: 58px auto 0; }
-  #root .vmu-login-title { font-size: 28px; }
-  .vmu-login-label { font-size: 16px; }
+  .vmu-login-body { max-width: 530px; margin: 28px auto 0; }
+  #root .vmu-login-title { font-size: 24px; margin-bottom: 18px; }
+  .vmu-login-label { font-size: 15px; }
   .vmu-login-field-hint { font-size: 12px; }
-  #root .vmu-login-input { --login-input-font-size: 17px; padding-left: 54px; }
-  .vmu-login-input-icon { left: 17px; }
-  .vmu-login-submit { font-size: 18px; gap: 24px; }
+  #root .vmu-login-input { --login-input-font-size: 16px; padding-left: 50px; }
+  .vmu-login-input-icon { left: 16px; }
+  .vmu-login-submit { font-size: 17px; gap: 20px; }
   .vmu-login-submit-arrow { position: static; }
-  .vmu-login-art { position: relative; width: 100%; height: 330px; margin-top: -12px; }
-  .vmu-login-right { inset: auto 0 30px; width: 100%; height: 300px; }
+  .vmu-login-art { position: relative; width: 100%; height: 260px; margin-top: 8px; object-fit: cover; object-position: 80% center; clip-path: none; }
+  .vmu-login-right { inset: auto 0 30px; width: 100%; height: 250px; }
   .vmu-login-right-top { top: 30px; right: 16px; flex-direction: column; align-items: flex-end; gap: 7px; }
   .vmu-pill { font-size: 9px; padding: 7px 10px; }
   .vmu-login-right-bottom { bottom: 24px; right: 16px; }

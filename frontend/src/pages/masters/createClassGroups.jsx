@@ -251,8 +251,8 @@ const CreateClassGroups = () => {
           mb: 1.5,
           bgcolor: "#FFF",
           borderColor: "#C6D5E1",
-          borderRadius: "10px",
-          boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+          borderRadius: "4px",
+          boxShadow: "none",
         }}
       >
         <Stack className="app-filter-toolbar" direction="row" gap={1.25} alignItems="flex-end" justifyContent="space-between">
@@ -271,7 +271,7 @@ const CreateClassGroups = () => {
                 startIcon={<PlusIcon />}
                 onClick={openAdd}
                 disabled={majorsLoading || loading}
-                sx={{ height: 38, px: 1.75, bgcolor: "#0788B8", fontSize: 12, borderRadius: "7px", boxShadow: "none", textTransform: "none", fontWeight: 700, whiteSpace: "nowrap", "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
+                sx={{ height: 38, px: 1.75, bgcolor: "#00658A", fontSize: 12, borderRadius: "4px", boxShadow: "none", textTransform: "none", fontWeight: 700, whiteSpace: "nowrap", "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
               >
                 Thêm nhóm mới
               </Button>
@@ -370,7 +370,7 @@ const CreateClassGroups = () => {
                   >
                     <TableCell align="center">{currentPage * PAGE_SIZE + index + 1}</TableCell>
                     <TableCell>
-                      <Typography variant="body2" sx={{ fontFamily: "inherit", fontWeight: 700, color: "#0788B8" }}>
+                      <Typography variant="body2" sx={{ fontFamily: "inherit", fontWeight: 700, color: "#00658A" }}>
                         {row.code}
                       </Typography>
                     </TableCell>
@@ -408,6 +408,7 @@ const CreateClassGroups = () => {
                       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.25 }}>
                         <Tooltip title={<span style={{ color: "#000000" }}>Phân học viên vào nhóm</span>}>
                           <IconButton
+                            aria-label="Phân học viên vào nhóm"
                             size="small"
                             color="success"
                             onClick={() => navigate(`/masters/assign-class-groups?groupId=${row.id}&majorId=${row.majorId || ""}&year=${row.academicYear || ""}${row.intakeRound != null ? `&intakeRound=${row.intakeRound}` : ""}`)}
@@ -418,12 +419,12 @@ const CreateClassGroups = () => {
                         {isAdmin && row.canEdit !== false && (
                           <>
                             <Tooltip title="Chỉnh sửa">
-                              <IconButton size="small" color="primary" onClick={() => openEdit(row)}>
+                              <IconButton aria-label="Chỉnh sửa" size="small" color="primary" onClick={() => openEdit(row)}>
                                 <PencilSquareIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>
                             <Tooltip title="Xóa">
-                              <IconButton size="small" color="error" onClick={() => setDeletingGroup(row)}>
+                              <IconButton aria-label="Xóa" size="small" color="error" onClick={() => setDeletingGroup(row)}>
                                 <TrashIcon fontSize="small" />
                               </IconButton>
                             </Tooltip>

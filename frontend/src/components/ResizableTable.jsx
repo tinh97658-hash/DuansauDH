@@ -143,7 +143,7 @@ export default function ResizableTable({ columns, storageKey, children, freezeTh
           sx={{
             position: "absolute", top: 0, right: 0, bottom: 0, width: 9,
             cursor: "col-resize", touchAction: "none", userSelect: "none",
-            "&::after": { content: '""', position: "absolute", top: 0, bottom: 0, right: 0, width: 2, bgcolor: "#0788B8", opacity: 0 },
+            "&::after": { content: '""', position: "absolute", top: 0, bottom: 0, right: 0, width: 2, bgcolor: "#00658A", opacity: 0 },
             "&:hover::after, &:focus-visible::after": { opacity: 1 },
             "&:focus-visible": { outline: "none" },
           }}
@@ -154,7 +154,7 @@ export default function ResizableTable({ columns, storageKey, children, freezeTh
   </Table>
     {preview && <Box aria-hidden="true" sx={{
       position: "absolute", top: 0, bottom: 0, left: preview.left - 1,
-      borderLeft: "1px dashed #0788B8", zIndex: 5, pointerEvents: "none",
+      borderLeft: "1px dashed #00658A", zIndex: 5, pointerEvents: "none",
     }}><Box sx={{
       position: "absolute", top: 2, right: 5, px: 0.75, py: 0.25,
       bgcolor: "#173E75", color: "white", borderRadius: "3px", fontSize: 11, whiteSpace: "nowrap",

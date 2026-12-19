@@ -119,7 +119,10 @@ describe("AccountsService", () => {
     const result = await service.resetPassword("actor", "s1", {} as any, {});
 
     expect(result.generatedPassword).toMatch(/^[A-Za-z0-9_-]{12}$/);
-    expect(record.update).toHaveBeenCalledWith(expect.objectContaining({ mustChangePassword: true, sessionVersion: 5 }));
+    expect(record.update).toHaveBeenCalledWith(expect.objectContaining({
+      mustChangePassword: true,
+      sessionVersion: expect.objectContaining({ val: '"session_version" + 1' }),
+    }));
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: "account.password.reset" }));
   });
 

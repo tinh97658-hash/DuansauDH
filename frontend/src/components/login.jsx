@@ -185,7 +185,7 @@ const Login = () => {
                   className="vmu-login-input"
                   value={values.email}
                   onChange={handleChange}
-                  placeholder="admin@example.com"
+                  placeholder="ten.canbo@vimaru.edu.vn"
                   autoComplete="email"
                   inputMode="email"
                   required
@@ -209,7 +209,7 @@ const Login = () => {
                   className="vmu-login-input"
                   value={values.password}
                   onChange={handleChange}
-                  placeholder="••••••••••••"
+                  placeholder="Nhập mật khẩu"
                   autoComplete="current-password"
                   required
                 />

@@ -162,7 +162,7 @@ export default function GradeSettingsDialog({ initialMajorId = "", initialYear =
       m: { xs: 2, sm: 4 },
     } }}
     contentSx={{ bgcolor: "var(--page-bg, #F5F7F8)", display: "flex", flexDirection: "column", gap: 1.5, minHeight: 0, flex: 1 }}>
-    <Paper variant="outlined" sx={{ p: 1.5, borderColor: "var(--table-border-color, #D7E4EE)", borderRadius: "10px", flexShrink: 0 }}>
+    <Paper variant="outlined" sx={{ p: 1.5, borderColor: "var(--table-border-color, #D7E4EE)", borderRadius: "4px", flexShrink: 0 }}>
       <Stack direction="row" gap={1.5} flexWrap="wrap" alignItems="flex-end">
         <FilterSelectField label="Năm" value={year} disabled={!data || saving} sx={{ flex: "1 1 130px" }} onChange={(event) => setYear(event.target.value)}>
           <MenuItem value="">Tất cả năm</MenuItem>

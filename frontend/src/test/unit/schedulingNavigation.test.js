@@ -40,7 +40,7 @@ describe("Masters scheduling ribbon", () => {
     }
   });
 
-  it("starts collapsed, closes with the control, Escape or backdrop, and retains the menu during navigation", async () => {
+  it("starts collapsed, closes with the control, Escape, backdrop, or navigation", async () => {
     const originalFetch = global.fetch;
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ message: "admin" }) });
     try {
@@ -65,10 +65,7 @@ describe("Masters scheduling ribbon", () => {
       expect(sidebar).not.toBeVisible();
       fireEvent.click(toggle());
       fireEvent.click(screen.getByRole("button", { name: "Chuyên ngành" }));
-      expect(sidebar).toBeVisible();
-      fireEvent.click(screen.getByRole("button", { name: "Thu gọn menu tác vụ" }));
       expect(sidebar).not.toBeVisible();
-      expect(toggle()).toHaveFocus();
     } finally {
       global.fetch = originalFetch;
     }
@@ -133,7 +130,6 @@ describe("Masters scheduling ribbon", () => {
       expect(other).not.toHaveClass("active");
       fireEvent.click(other);
       expect(breadcrumb.querySelector("strong")).toHaveTextContent(otherLabel);
-      fireEvent.click(screen.getByRole("button", { name: "Thu gọn menu tác vụ" }));
       expect(screen.getByRole("button", { name: "Mở menu tác vụ" })).toHaveAttribute("aria-expanded", "false");
       fireEvent.click(screen.getByRole("button", { name: "Mở menu tác vụ" }));
       expect(other).toHaveAttribute("aria-current", "page");
@@ -141,7 +137,6 @@ describe("Masters scheduling ribbon", () => {
       expect(active).not.toHaveAttribute("aria-current");
       fireEvent.click(screen.getByRole("button", { name: "Tạo nhóm học viên" }));
       expect([...breadcrumb.querySelectorAll("button, strong")].map(item => item.textContent)).toEqual(["Đào tạo thạc sĩ", "Thủ tục đầu vào", "Tạo nhóm học viên"]);
-      fireEvent.click(screen.getByRole("button", { name: "Thu gọn menu tác vụ" }));
       fireEvent.click(screen.getByRole("button", { name: "Mở menu tác vụ" }));
       expect(active).not.toHaveAttribute("aria-current");
       expect(other).not.toHaveAttribute("aria-current");

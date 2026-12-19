@@ -80,11 +80,11 @@ export default function RoutePermissionTree({ permissions, checked, onChange, as
                   return next;
                 })
               }
-              sx={{ mr: 0.5, p: 0.5, color: isSection ? '#0788B8' : '#5C768D' }}
+              sx={{ mr: 0.5, p: 0.5, color: isSection ? 'var(--primary, #00658A)' : '#5C768D' }}
             >
               {open ? <ChevronDownIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
             </IconButton>
-            <FolderIcon sx={{ color: isSection ? '#0788B8' : '#5C768D', fontSize: isSection ? 20 : 18, mr: 1, flexShrink: 0 }} />
+            <FolderIcon sx={{ color: isSection ? 'var(--primary, #00658A)' : '#5C768D', fontSize: isSection ? 20 : 18, mr: 1, flexShrink: 0 }} />
             <Typography sx={{ fontWeight: isSection ? 700 : 600, fontSize: isSection ? 13 : 12.5, color: isSection ? '#173E75' : '#2D3748' }}>
               {label}
             </Typography>
@@ -128,7 +128,7 @@ export default function RoutePermissionTree({ permissions, checked, onChange, as
           }}
         >
           <Box sx={{ ...cellNameSx, pl: 6 }}>
-            <DocumentTextIcon sx={{ color: '#0788B8', fontSize: 16, mr: 1, flexShrink: 0, opacity: 0.85 }} />
+            <DocumentTextIcon sx={{ color: 'var(--primary, #00658A)', fontSize: 16, mr: 1, flexShrink: 0, opacity: 0.85 }} />
             <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#1E293B' }}>
               {page.name}
             </Typography>
@@ -209,12 +209,16 @@ export default function RoutePermissionTree({ permissions, checked, onChange, as
       .filter(([, pages]) => pages.length);
     if (!visibleGroups.length) return null;
     count += visibleGroups.length;
+    const allPages = visibleGroups.flatMap(([, pages]) => pages);
+    const collapseRedundantGroup = visibleGroups.length === 1 && visibleGroups[0][0].toLocaleLowerCase('vi') === section.toLocaleLowerCase('vi');
     return branch(
       section,
       section,
-      visibleGroups.flatMap(([, pages]) => pages),
+      allPages,
       0,
-      visibleGroups.map(([group, pages]) => branch(`${section}/${group}`, group, pages, 1, pages.map(pageNode)))
+      collapseRedundantGroup
+        ? allPages.map(pageNode)
+        : visibleGroups.map(([group, pages]) => branch(`${section}/${group}`, group, pages, 1, pages.map(pageNode)))
     );
   });
 
@@ -223,11 +227,11 @@ export default function RoutePermissionTree({ permissions, checked, onChange, as
       role="tree"
       aria-label="Cây phân quyền theo route"
       sx={{
-        border: '1px solid #D2DFEB',
-        borderRadius: '8px',
+        border: '1px solid var(--border-light, #CBD5E1)',
+        borderRadius: 'var(--control-radius, 4px)',
         overflow: 'auto',
         bgcolor: '#FFFFFF',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+        boxShadow: 'none',
       }}
     >
       <Box

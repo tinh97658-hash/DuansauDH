@@ -166,6 +166,7 @@ describe("Ribbon read/navigation permission contracts", () => {
       expect(screen.getByRole('button', { name: 'Chuyên ngành' })).toHaveFocus();
       scroller.scrollTop = 300;
       fireEvent.click(screen.getByRole('button', { name: 'Ngành đào tạo' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Mở menu tác vụ' }));
       expect(scroller.scrollTop).toBe(420);
       first.unmount();
       render(view(session(['catalog.view']), '/system/majors'));
@@ -258,15 +259,14 @@ describe("Ribbon read/navigation permission contracts", () => {
     expect(screen.getByRole('button', { name: 'Xếp lịch' })).toBeInTheDocument();
   });
 
-  it("keeps the sidebar open on navigation and restores that choice when the page remounts", () => {
+  it("closes the sidebar on route navigation to keep the workspace unobstructed", () => {
     const first = render(view(session(['scheduling.view']), '/masters/schedule'));
     fireEvent.click(screen.getByRole('button', { name: 'Tạo lớp học phần' }));
-    expect(document.querySelector('.ribbon-sidebar')).toHaveClass('is-expanded');
-    expect(sessionStorage.getItem('sdh.sidebar.open')).toBe('true');
+    expect(document.querySelector('.ribbon-sidebar')).toHaveClass('is-compact');
+    expect(sessionStorage.getItem('sdh.sidebar.open')).toBe('false');
     first.unmount();
     baseRender(view(session(['scheduling.view']), '/masters/course-offerings'));
-    expect(document.querySelector('.ribbon-sidebar')).toHaveClass('is-expanded');
-    expect(screen.getByRole('button', { name: 'Tạo lớp học phần' })).toHaveAttribute('aria-current', 'page');
+    expect(document.querySelector('.ribbon-sidebar')).toHaveClass('is-compact');
   });
 
   it("keeps touch navigation behind a toggle and does not reserve a desktop column on mobile", () => {
@@ -408,12 +408,12 @@ describe("Ribbon read/navigation permission contracts", () => {
       for (const label of labels) seen.add(label);
       for (const section of container.querySelectorAll(".ribbon-group")) expect(section.querySelectorAll(".ribbon-action").length).toBeGreaterThan(0);
     }
-    const allowed = items.filter(item => expected.get(item.route).every(p => permissions.includes(p))).map(item => item.label);
+    const allowed = items.filter(item => !item.stub && expected.get(item.route).every(p => permissions.includes(p))).map(item => item.label);
     expect([...seen].sort()).toEqual(allowed.sort());
   });
   it("hides gated actions while access loads, then shows only loaded permissions", () => {
     const { container, rerender } = render(view(session(null, "admin"), "/plan/admission-records"));
-    const utilities = items.filter(item => expected.get(item.route).length === 0).map(item => item.label).sort();
+    const utilities = items.filter(item => !item.stub && expected.get(item.route).length === 0).map(item => item.label).sort();
     expect(visibleLabels(container).sort()).toEqual(utilities);
     expect(screen.getByRole("navigation", { name: "Nhóm chức năng" }).querySelectorAll(".ribbon-tab-toggle")).toHaveLength(1);
     rerender(view(session(["admission.view"], "admin"), "/plan/admission-records"));
@@ -433,12 +433,12 @@ describe("Ribbon read/navigation permission contracts", () => {
     expect(screen.getByRole("button", { name: "Thống kê tiến độ" })).toHaveAttribute("aria-current", "page");
   });
   it("falls back safely when the selected tab loses all commands", () => {
-    const { container, rerender } = render(view(session(["doctoral.view"]), "/doctoral/admission-scores"));
-    expect(screen.getByRole("button", { name: "ĐÀO TẠO TIẾN SĨ" })).toHaveClass("active");
+    const { container, rerender } = render(view(session(["reports.view"]), "/reports/lecturer-payments"));
+    expect(screen.getByRole("button", { name: "BÁO CÁO" })).toHaveClass("active");
     rerender(view(session([])));
-    expect(screen.queryByRole("button", { name: "ĐÀO TẠO TIẾN SĨ" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "BÁO CÁO" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "HỆ THỐNG" })).toHaveClass("active");
-    expect(visibleLabels(container)).toHaveLength(6);
+    expect(visibleLabels(container)).toHaveLength(3);
   });
   it("supports a verified fallback identity without inferring admin permissions", async () => {
     const original = global.fetch;
@@ -447,7 +447,7 @@ describe("Ribbon read/navigation permission contracts", () => {
       const { container } = render(<MemoryRouter useTransitions={false}><RibbonHeader /></MemoryRouter>);
       fireEvent.click(await screen.findByRole("button", { name: "Mở menu tác vụ" }));
       expect(screen.getByRole("button", { name: "Đổi mật khẩu" })).toBeInTheDocument();
-      expect(visibleLabels(container)).toHaveLength(6);
+      expect(visibleLabels(container)).toHaveLength(3);
       expect(screen.queryByText("Tài khoản nhân sự")).not.toBeInTheDocument();
     } finally { global.fetch = original; }
   });

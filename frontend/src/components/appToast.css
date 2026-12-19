@@ -1,3 +1,11 @@
+/* Keep top-right toasts below the RibbonHeader and below MUI Menus/Dialogs (z-index 1300). */
+.Toastify__toast-container {
+  z-index: 1200 !important;
+}
+.Toastify__toast-container--top-right {
+  top: calc(var(--ribbon-header-height, 64px) + 12px) !important;
+}
+
 /* High-contrast Toastify styling while keeping light theme host semantics and close/progress controls. */
 .app-toast {
   --toastify-color-success: #137b3b;
@@ -8,9 +16,9 @@
   --toastify-icon-color-error: #c81e1e;
   --toastify-icon-color-warning: #b45309;
   --toastify-icon-color-info: #00658a;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-light, #cbd5e1);
   border-left: 4px solid var(--toastify-color-info);
-  border-radius: 6px;
+  border-radius: var(--control-radius, 4px);
   box-shadow: 0 8px 24px rgba(16, 35, 51, 0.16);
   font-weight: 500;
 }

@@ -21,5 +21,5 @@ const browser=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Progr
   const dom=execFileSync(browser,['--headless','--disable-gpu','--no-sandbox','--disable-background-networking',`--user-data-dir=${path.join(folder,'chrome')}`,'--dump-dom',`file:///${html.replaceAll('\\','/')}`],{encoding:'utf8',windowsHide:true,timeout:30000,stdio:['ignore','pipe','ignore']});
   const checks=JSON.parse([...dom.matchAll(/<pre id="checks">(.*?)<\/pre>/gs)].at(-1)[1]);
   expect(checks).toHaveLength(10);
-  checks.forEach((rows,i)=>{expect(rows).toHaveLength(i+1);for(const row of rows)expect(row).toEqual({right:'1px',bottom:'1px',rightColor:'rgb(0, 0, 0)',bottomColor:'rgb(0, 0, 0)',leftAligned:true,rightAligned:true});});
+  checks.forEach((rows,i)=>{expect(rows).toHaveLength(i+1);for(const row of rows)expect(row).toEqual({right:'1px',bottom:'1px',rightColor:'rgb(203, 213, 225)',bottomColor:'rgb(203, 213, 225)',leftAligned:true,rightAligned:true});});
 },45000);

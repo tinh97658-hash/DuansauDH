@@ -379,7 +379,7 @@ const AssignClassGroups = () => {
       desc="Phân bổ và sắp xếp học viên Thạc sĩ vào nhóm theo chuyên ngành."
       maxWidth={1880}
     >
-      {targetGroupId&&access?.permissions?.includes('route.plan.learner-codes.view')&&<Button sx={{mb:1}} variant="outlined" onClick={()=>navigate(`/masters/admitted-records?tab=learner-codes&classGroupId=${targetGroupId}`)}>Xem trước và cấp mã cho lớp này</Button>}
+      {targetGroupId&&access?.permissions?.includes('route.plan.learner-codes.view')&&<Box sx={{mb:1,display:'flex',justifyContent:'flex-start'}}><Button variant="outlined" size="small" onClick={()=>navigate(`/masters/admitted-records?tab=learner-codes&classGroupId=${targetGroupId}`)}>Xem trước và cấp mã cho lớp này</Button></Box>}
       {createScope && createScope.key === scopeKey && <ClassGroupCreateDialog
         majors={majors}
         initialValues={{ academicYear: createScope.year, majorId: createScope.majorId, intakeRound: createScope.intakeRound && createScope.intakeRound !== "unassigned" ? Number(createScope.intakeRound) : 1 }}
@@ -398,7 +398,7 @@ const AssignClassGroups = () => {
         bgcolor: "#FFF",
         borderColor: "#C6D5E1",
         borderRadius: 0,
-        boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+        boxShadow: "none",
       }}>
         <Stack className="app-filter-toolbar" direction="row" gap={1.5} alignItems="flex-end">
           <FilterSelectField label="Năm tuyển sinh" sx={{ flex: "0 1 125px", minWidth: 115 }}
@@ -486,7 +486,7 @@ const AssignClassGroups = () => {
               <Typography variant="subtitle2" sx={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 0.75, color: "#111827" }}>
                 <UserIcon sx={{ color: "var(--icon-primary)", fontSize: 19 }} />
                 Học viên chưa phân nhóm
-                <Chip size="small" label={`${filteredStudents.length} HV`} sx={{ ml: 0.25, height: 22, bgcolor: "#EAF6FC", color: "#0788B8", fontWeight: 700 }} />
+                <Chip size="small" label={`${filteredStudents.length} HV`} sx={{ ml: 0.25, height: 22, bgcolor: "#EAF6FC", color: "#00658A", fontWeight: 700 }} />
               </Typography>
 
               <Button size="small" startIcon={<ArrowLeftIcon />} disabled={actionLoading}
@@ -518,7 +518,7 @@ const AssignClassGroups = () => {
                 onClick={handleAssignSelected}
                 aria-describedby="assignment-selection-status"
                 disabled={!canEditTarget || selectedStudentIds.length === 0 || !currentTargetGroup || loading || groupsLoading || !!error || actionLoading || overCapacity}
-                sx={{ borderRadius: 0, boxShadow: "none", bgcolor: "#0788B8", "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
+                sx={{ borderRadius: 0, boxShadow: "none", bgcolor: "#00658A", "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
               >
                 {actionLoading ? "Đang xử lý..." : selectedStudentIds.length ? `Gán ${selectedStudentIds.length}` : "Gán"}
               </Button>

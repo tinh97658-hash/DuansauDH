@@ -25,6 +25,7 @@ import { CourseOffering } from "../database/models/training/course-offering.mode
 import { ClassGroupService } from "./class-group.service.js";
 import { SubjectRecognitionService } from "./subject-recognition.service.js";
 import {
+  BulkImportAdmissionRecordsDto,
   CreateAdmissionRecordDto, CreateClassDto, CreateSubjectDto,
   CreateSharedSubjectsDto, CreateSubjectFromExistingDto,
   UpdateAdmissionRecordDto, UpdateClassDto, UpdateSubjectDto,
@@ -184,7 +185,21 @@ export class PlanService {
       payload.program = program;
       payload.sharedMajorIds = sharedMajorIds;
       payload.code = dto.codeText || String(dto.codeNumber || "");
-      return this.subjects.create(payload as any, { transaction });
+      const created = await this.subjects.create(payload as any, { transaction });
+      if (sharedMajorIds.length > 0) {
+        await this.syncReciprocalSharedMajors(
+          {
+            sourceMajorId: dto.majorId,
+            program,
+            name: dto.name,
+            credits: dto.credits ?? 3,
+            addedMajorIds: sharedMajorIds,
+            removedMajorIds: [],
+          },
+          transaction,
+        );
+      }
+      return created;
     });
   }
 
@@ -226,9 +241,11 @@ export class PlanService {
         throw new ConflictException("Học phần đang nằm trong CTĐT nên không thể đổi ngành hoặc bậc đào tạo. Hãy tạo học phần trong phạm vi mới.");
       }
       await this.validateSubjectIdentityUpdate(subject, dto, program, transaction);
-      if (dto.sharedMajorIds !== undefined && (!isDeepStrictEqual(
-        [...sharedMajorIds].sort(), [...(subject.sharedMajorIds || [])].sort(),
-      ) || payload.allowCrossMajor !== subject.allowCrossMajor)) {
+      const previousSharedMajorIds = Array.isArray(subject.sharedMajorIds) ? subject.sharedMajorIds : [];
+      const sharingScopeChanged = dto.sharedMajorIds !== undefined && (!isDeepStrictEqual(
+        [...sharedMajorIds].sort(), [...previousSharedMajorIds].sort(),
+      ) || payload.allowCrossMajor !== subject.allowCrossMajor);
+      if (sharingScopeChanged) {
         const [usage] = await this.sequelize.query<{ used: boolean }>(`SELECT EXISTS (
           SELECT 1 FROM course_offerings offering
           JOIN course_offering_class_groups link ON link.course_offering_id=offering.id
@@ -246,6 +263,24 @@ export class PlanService {
         payload.code = String(dto.codeNumber);
       }
       await subject.update(payload, { transaction });
+
+      if (sharingScopeChanged) {
+        const addedMajorIds = sharedMajorIds.filter((targetId) => !previousSharedMajorIds.includes(targetId));
+        const removedMajorIds = previousSharedMajorIds.filter((targetId) => !sharedMajorIds.includes(targetId));
+        if (addedMajorIds.length > 0 || removedMajorIds.length > 0) {
+          await this.syncReciprocalSharedMajors(
+            {
+              sourceMajorId: majorId,
+              program,
+              name: dto.name ?? subject.name,
+              credits: dto.credits ?? subject.credits ?? 3,
+              addedMajorIds,
+              removedMajorIds,
+            },
+            transaction,
+          );
+        }
+      }
 
       if (dto.credits !== undefined) {
         await this.curriculumEntries.update(
@@ -471,6 +506,81 @@ export class PlanService {
       throw new BadRequestException("Chỉ được chọn ngành có học phần đang hoạt động, cùng tên, cùng số tín chỉ và cùng bậc đào tạo.");
     }
     return uniqueIds;
+  }
+
+  private async syncReciprocalSharedMajors(
+    params: {
+      sourceMajorId: string;
+      program: string;
+      name: string;
+      credits: number;
+      addedMajorIds: string[];
+      removedMajorIds: string[];
+    },
+    transaction: Transaction,
+  ) {
+    const affectedMajorIds = [...new Set([...params.addedMajorIds, ...params.removedMajorIds])]
+      .filter((targetId) => targetId && targetId !== params.sourceMajorId);
+    if (affectedMajorIds.length === 0) return;
+
+    const normalizedName = String(params.name || "").normalize("NFC").trim();
+    const candidates = await this.subjects.findAll({
+      where: {
+        majorId: { [Op.in]: affectedMajorIds },
+        program: params.program,
+        active: true,
+        credits: params.credits,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    const matchingCounterparts = candidates.filter((counterpart) => (
+      counterpart.active !== false
+      && counterpart.program === params.program
+      && Number(counterpart.credits) === Number(params.credits)
+      && String(counterpart.name || "").normalize("NFC").trim() === normalizedName
+    ));
+
+    const addedSet = new Set(params.addedMajorIds);
+    const removedSet = new Set(params.removedMajorIds);
+
+    for (const counterpart of matchingCounterparts) {
+      const currentShared = Array.isArray(counterpart.sharedMajorIds) ? counterpart.sharedMajorIds : [];
+      let nextShared = currentShared;
+
+      if (addedSet.has(counterpart.majorId)) {
+        nextShared = [...new Set([...currentShared, params.sourceMajorId])]
+          .filter((targetId) => targetId !== counterpart.majorId);
+      } else if (removedSet.has(counterpart.majorId)) {
+        nextShared = currentShared.filter((targetId) => targetId !== params.sourceMajorId);
+        if (nextShared.length !== currentShared.length) {
+          const [usage] = await this.sequelize.query<{ used: boolean }>(`SELECT EXISTS (
+            SELECT 1 FROM course_offerings offering
+            JOIN course_offering_class_groups link ON link.course_offering_id=offering.id
+            JOIN class_groups linked_group ON linked_group.id=link.class_group_id
+            WHERE offering.subject_id=:subjectId AND linked_group.major_id NOT IN (:allowedMajorIds)
+          ) AS used`, {
+            replacements: { subjectId: counterpart.id, allowedMajorIds: [counterpart.majorId, ...nextShared] },
+            transaction,
+            type: QueryTypes.SELECT,
+          });
+          if (usage?.used) {
+            throw new ConflictException("Không thể bỏ ngành đang có lớp học phần dùng chung môn này. Giữ ngành đó trong phạm vi để bảo toàn lớp và kết quả đã có.");
+          }
+        }
+      }
+
+      const nextAllowCrossMajor = nextShared.length > 0;
+      if (
+        !isDeepStrictEqual([...nextShared].sort(), [...currentShared].sort())
+        || counterpart.allowCrossMajor !== nextAllowCrossMajor
+      ) {
+        await counterpart.update(
+          { sharedMajorIds: nextShared, allowCrossMajor: nextAllowCrossMajor },
+          { transaction },
+        );
+      }
+    }
   }
 
   private async validateSubjectIdentityUpdate(
@@ -785,6 +895,42 @@ export class PlanService {
     } catch {
       return undefined;
     }
+  }
+
+  async bulkImportAdmissionRecords(dto: BulkImportAdmissionRecordsDto) {
+    return this.sequelize.transaction(async (transaction) => {
+      await this.sequelize.query("SELECT pg_advisory_xact_lock(21026)", { transaction });
+      const seenCodes = new Set<string>();
+      const createdRows: any[] = [];
+      const baseTs = Date.now();
+      for (let index = 0; index < dto.rows.length; index += 1) {
+        const { rowNumber, ...row } = dto.rows[index];
+        const line = rowNumber ?? index + 2;
+        if (row.code) {
+          const normalizedCode = row.code.trim().toUpperCase();
+          if (seenCodes.has(normalizedCode)) {
+            throw new BadRequestException(`Dòng ${line}: Trùng mã học viên "${normalizedCode}" ngay trong file Excel.`);
+          }
+          seenCodes.add(normalizedCode);
+        }
+        try {
+          const payload = {
+            ...row,
+            email: row.email?.trim() || `candidate_${baseTs}_${index + 1}@vmu.edu.vn`,
+          } as CreateAdmissionRecordDto;
+          const created = await this.createAdmissionRecord(payload, transaction);
+          createdRows.push(created);
+        } catch (error: any) {
+          const msg = error?.response?.message || error?.message || "Dữ liệu hồ sơ không hợp lệ.";
+          const formatted = Array.isArray(msg) ? msg.join("; ") : String(msg);
+          throw new BadRequestException(`Dòng ${line}: ${formatted}`);
+        }
+      }
+      return {
+        importedCount: createdRows.length,
+        rows: createdRows,
+      };
+    });
   }
 
   async createAdmissionRecord(dto: CreateAdmissionRecordDto, transaction?: Transaction): Promise<any> {

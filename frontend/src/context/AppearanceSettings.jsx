@@ -6,9 +6,9 @@ export const FONT_SIZE_OPTIONS = [
   { value: 100, label: "Mặc định (100%)" },
   { value: 110, label: "Lớn (110%)" },
   { value: 120, label: "Rất lớn (120%)" },
-  { value: 130, label: "130%" },
-  { value: 140, label: "140%" },
-  { value: 150, label: "150%" },
+  { value: 130, label: "Cực lớn (130%)" },
+  { value: 140, label: "Siêu lớn (140%)" },
+  { value: 150, label: "Tối đa (150%)" },
 ];
 export const normalizeFontSize = value => FONT_SIZE_OPTIONS.some(option => option.value === Number(value)) ? Number(value) : 100;
 const AppearanceContext = createContext(null);

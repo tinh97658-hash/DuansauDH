@@ -80,8 +80,12 @@ export default function CourseMatrix({ user }) {
     [offerings.data]
   );
 
-  // Filter logic
-  const filtered = useLoadOfferings(all, disciplineId, visibleMajorIds, majorId, year, intakeRound, scheduleState, query);
+  // Filter logic (keep scope-only subset so KPI counts stay informative when switching status pills)
+  const scopeFiltered = useLoadOfferings(all, disciplineId, visibleMajorIds, majorId, year, intakeRound, "all", query);
+  const filtered = useMemo(
+    () => scheduleState === "all" ? scopeFiltered : scopeFiltered.filter((offering) => scheduleCategory(offering) === scheduleState),
+    [scopeFiltered, scheduleState]
+  );
   const offeringMajorIds = new Set(filtered.flatMap(groupsOf).map((group) => group.majorId || group.major?.id));
   const reportMajors = visibleMajors.filter((major) => majorId ? major.id === majorId : offeringMajorIds.has(major.id));
   const reportScope = reportMajors.map((major) => major.code ? `${major.name} (${major.code})` : major.name).join(", ");
@@ -104,7 +108,7 @@ export default function CourseMatrix({ user }) {
     let scheduled = 0;
     let crossCohort = 0;
 
-    for (const offering of filtered) {
+    for (const offering of scopeFiltered) {
       const cohorts = unique(groupsOf(offering).map((g) => g.academicYear).filter(Boolean));
       if (cohorts.length > 1) crossCohort++;
       if (scheduleCategory(offering) === "unscheduled") {
@@ -114,12 +118,12 @@ export default function CourseMatrix({ user }) {
       }
     }
     return {
-      total: filtered.length,
+      total: scopeFiltered.length,
       unscheduled,
       scheduled,
       crossCohort,
     };
-  }, [filtered]);
+  }, [scopeFiltered]);
 
   const displayedCohorts = useMemo(() => {
     if (year) return [year];
@@ -138,36 +142,55 @@ export default function CourseMatrix({ user }) {
   return (
     <section className="sl-workspace sl-matrix-workspace" aria-label="Ma trận lớp học phần theo khóa">
       <div className="sl-matrix-toolbar">
-        <div className="sl-matrix-kpi-bar" role="region" aria-label="Chỉ số tổng quan">
-          <div className="sl-matrix-kpi kpi-info">
-            <span className="sl-matrix-kpi-icon"><Square3Stack3DIcon aria-hidden="true" /></span>
-            <div><strong>{kpis.total}</strong><span>Tổng số lớp học phần</span></div>
+        <div className="sl-matrix-top-row">
+          <div className="sl-matrix-kpi-bar" role="region" aria-label="Chỉ số tổng quan">
+            <button
+              type="button"
+              className={`sl-matrix-kpi kpi-info ${scheduleState === "all" ? "is-active" : ""}`}
+              aria-pressed={scheduleState === "all"}
+              onClick={() => setScheduleState("all")}
+            >
+              <span>Tất cả</span>
+              <strong>{kpis.total}</strong>
+            </button>
+            <button
+              type="button"
+              className={`sl-matrix-kpi kpi-warn ${scheduleState === "unscheduled" ? "is-active" : ""}`}
+              aria-pressed={scheduleState === "unscheduled"}
+              onClick={() => setScheduleState((prev) => prev === "unscheduled" ? "all" : "unscheduled")}
+            >
+              <i className="sl-kpi-dot dot-warn" aria-hidden="true" />
+              <span>Chưa xếp lịch</span>
+              <strong>{kpis.unscheduled}</strong>
+            </button>
+            <button
+              type="button"
+              className={`sl-matrix-kpi kpi-progress ${scheduleState === "scheduled" ? "is-active" : ""}`}
+              aria-pressed={scheduleState === "scheduled"}
+              onClick={() => setScheduleState((prev) => prev === "scheduled" ? "all" : "scheduled")}
+            >
+              <i className="sl-kpi-dot dot-scheduled" aria-hidden="true" />
+              <span>Đã xếp lịch</span>
+              <strong>{kpis.scheduled}</strong>
+            </button>
+            {kpis.crossCohort > 0 && (
+              <div className="sl-matrix-kpi kpi-cross">
+                <span>Liên khóa</span>
+                <strong>{kpis.crossCohort}</strong>
+              </div>
+            )}
           </div>
-          <div className="sl-matrix-kpi kpi-warn">
-            <span className="sl-matrix-kpi-icon"><ClockIcon aria-hidden="true" /></span>
-            <div><strong>{kpis.unscheduled}</strong><span>Chưa xếp lịch</span></div>
-          </div>
-          <div className="sl-matrix-kpi kpi-progress">
-            <span className="sl-matrix-kpi-icon"><CalendarDaysIcon aria-hidden="true" /></span>
-            <div><strong>{kpis.scheduled}</strong><span>Đang học / Đã xếp lịch</span></div>
-          </div>
-          <div className="sl-matrix-kpi kpi-cross">
-            <span className="sl-matrix-kpi-icon"><Squares2X2Icon aria-hidden="true" /></span>
-            <div><strong>{kpis.crossCohort}</strong><span>Ghép liên khóa</span></div>
-          </div>
-        </div>
 
-        <div className="sl-matrix-toolbar-divider" />
-
-        <div className="sl-matrix-action-row app-filter-toolbar">
-          <FilterSearchField
-            id="matrix-search-input"
-            placeholder="Tên lớp, mã môn hoặc học phần..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            sx={{ flex: "1 1 280px", minWidth: "min(100%, 240px)", maxWidth: { lg: 480 } }}
-          />
           <div className="sl-matrix-action-controls">
+            <FilterSearchField
+              id="matrix-search-input"
+              label=""
+              inputLabel="Tìm kiếm"
+              placeholder="Tìm tên lớp, mã môn..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              sx={{ flex: "1 1 180px", minWidth: "min(100%, 170px)", maxWidth: { lg: 260 }, "& .MuiOutlinedInput-root": { minHeight: 36 } }}
+            />
             <div className="sl-matrix-view-toggle" aria-label="Kiểu hiển thị">
               <button
                 type="button"
@@ -186,11 +209,9 @@ export default function CourseMatrix({ user }) {
                 <TableCellsIcon aria-hidden="true" /> Bảng ma trận môn
               </button>
             </div>
-            <InlineReportExport height={38} />
+            <InlineReportExport height={36} />
           </div>
         </div>
-
-        <div className="sl-matrix-toolbar-divider" />
 
         <div className="sl-matrix-filters app-filter-toolbar">
           <FilterSelectField
@@ -243,12 +264,12 @@ export default function CourseMatrix({ user }) {
       </div>
 
       <div className="sl-matrix-content">
-        <div className="sl-matrix-content-head">
-          <div>
-            <h2>{viewMode === "board" ? "Lớp học phần theo khóa" : "Đối chiếu học phần giữa các khóa"}</h2>
+        {viewMode === "pivot" && (
+          <div className="sl-matrix-content-head">
+            <h2>Đối chiếu học phần giữa các khóa</h2>
+            <span className="sl-matrix-display-count">{filtered.length} / {all.length} lớp học phần</span>
           </div>
-          <span className="sl-matrix-display-count">Đang hiển thị {filtered.length} / {all.length} lớp học phần</span>
-        </div>
+        )}
 
         {/* Main Content Area */}
         <div className="sl-matrix-body">
@@ -321,7 +342,6 @@ function CohortColumn({ title, subtitle, offerings, canEdit, canDelete, onChange
           <h3>{title}</h3>
           <span>{subtitle}</span>
         </div>
-        <b className="sl-matrix-col-badge">{offerings.length}</b>
       </div>
 
       <div className={`sl-matrix-col-cards ${fourColumns ? "sl-matrix-col-cards-four" : ""}`}>
@@ -349,41 +369,42 @@ function CohortColumn({ title, subtitle, offerings, canEdit, canDelete, onChange
 function OfferingCard({ offering, canEdit, canDelete, onChanged, onSelectOffering, onViewDetails }) {
   const groups = groupsOf(offering);
   const cohorts = unique(groups.map((g) => g.academicYear).filter(Boolean));
+  const category = scheduleCategory(offering);
+  const isCommon = offering.subject?.subjectType === "KC" || offering.subject?.allowCrossMajor;
+  const code = offering.subject?.code || "";
 
   return (
-    <article className={`sl-matrix-card card-${scheduleCategory(offering)}`}>
+    <article className={`sl-matrix-card card-${category}`}>
       <button
         type="button"
         className="sl-matrix-card-detail-trigger"
         onClick={() => onViewDetails(offering)}
         aria-label={`Xem chi tiết ${offeringTitle(offering)}`}
-        title="Bấm để xem chi tiết"
       />
-      <div className="sl-matrix-card-title-row">
-        <strong className="sl-matrix-card-title" title={offeringTitle(offering)}>
-          {offeringTitle(offering)}
-        </strong>
-        <OfferingStatus offering={offering} />
-      </div>
-      <div className="sl-matrix-card-subject" title={subjectLabel(offering)}>
-        {subjectLabel(offering)}
-      </div>
-      {(cohorts.length > 1 || offering.subject?.subjectType === "KC" || offering.subject?.allowCrossMajor) && (
-        <div className="sl-matrix-card-tags">
-          {(offering.subject?.subjectType === "KC" || offering.subject?.allowCrossMajor) && (
-            <span className="sl-matrix-common-tag" title="Học phần kiến thức chung; mã được quản lý riêng theo từng ngành">Môn chung</span>
-          )}
+      <div className="sl-matrix-card-top">
+        <div className="sl-matrix-card-eyebrow">
+          {code && <code className="sl-matrix-code">{code}</code>}
+          {isCommon && <span className="sl-matrix-subtle-tag">Môn chung</span>}
           <CrossCohortBadge cohorts={cohorts} />
         </div>
-      )}
-      <div className="sl-matrix-card-meta">
+        {(canDelete || canEdit) && (
+          <div className="sl-matrix-card-menu">
+            <OfferingDeleteButton offering={offering} compact onDeleted={onChanged} onScheduleDeleted={onChanged} />
+          </div>
+        )}
+      </div>
+      <strong className="sl-matrix-card-title">
+        {offeringTitle(offering)}
+      </strong>
+      <div className="sl-matrix-card-subline">
         <span>{groups.length} lớp/nhóm · {offering.participantCount ?? 0} HV</span>
-        {(canDelete || canEdit) && <OfferingDeleteButton offering={offering} className="sl-matrix-delete-link"
-          onDeleted={onChanged} onScheduleDeleted={onChanged} />}
+      </div>
+      <div className="sl-matrix-card-meta">
+        <OfferingStatus offering={offering} />
         {canEdit && (offering.canWriteSchedule ?? offering.scopeWritable) !== false && offering.status === "active" && (
           <button
             type="button"
-            className="sl-matrix-schedule-link"
+            className={`sl-matrix-schedule-link ${category === "unscheduled" ? "is-priority" : ""}`}
             onClick={() => onSelectOffering(offering.id)}
           >
             Xếp lịch <ArrowRightIcon fontSize="inherit" />
@@ -397,20 +418,29 @@ function OfferingCard({ offering, canEdit, canDelete, onChanged, onSelectOfferin
 function OfferingStatus({ offering }) {
   const category = scheduleCategory(offering);
   const summary = offering.sessionSummary || {};
-  const remainingCount = Math.max(0, (summary.totalCount || 0) - (summary.heldCount || 0) - (summary.notHeldCount || 0));
+  const held = summary.heldCount || 0;
+  const total = summary.totalCount || 0;
+  const remaining = Math.max(0, total - held - (summary.notHeldCount || 0));
+  const planned = Math.max(1, held + remaining);
+  const pct = Math.min(100, Math.round((held / planned) * 100));
+
   if (category === "scheduled") {
     return (
-      <span className="sl-matrix-session-counts"
-        title={`Tổng: ${summary.totalCount || 0} buổi · Chờ xác nhận: ${summary.pendingCount || 0} · Không diễn ra: ${summary.notHeldCount || 0}`}>
-        <span className="sl-matrix-session-count session-held"><span>Đã diễn ra</span><strong>{summary.heldCount || 0} buổi</strong></span>
-        <span className="sl-matrix-session-count session-scheduled"><span>Sắp tới</span><strong>{remainingCount} buổi</strong></span>
-      </span>
+      <div className="sl-matrix-progress">
+        <div className="sl-matrix-progress-text">
+          <span className={held > 0 ? "is-held" : ""}>Đã học {held}/{held + remaining} buổi</span>
+          {remaining > 0 && <small>· sắp tới {remaining}</small>}
+        </div>
+        <div className="sl-matrix-progress-track" aria-hidden="true">
+          <span className={`sl-matrix-progress-fill ${held > 0 ? "is-held" : ""}`} style={{ width: `${held > 0 ? pct : 0}%` }} />
+        </div>
+      </div>
     );
   }
   return (
     <span className={`sl-matrix-status status-${category}`}>
-      {category === "completed" ? <><CheckIcon fontSize="inherit" /> Hoàn thành</>
-        : <><CalendarDaysIcon fontSize="inherit" /> Chưa xếp lịch</>}
+      <i className="sl-status-dot" aria-hidden="true" />
+      {category === "completed" ? "Hoàn thành" : "Chưa xếp lịch"}
     </span>
   );
 }
@@ -524,7 +554,7 @@ function PivotMatrixView({ offerings, cohorts, selectedYear, canEdit, canDelete,
                         <span className="sl-pivot-empty">—</span>
                       ) : (
                         <div
-                          className={`sl-pivot-cell-offerings ${selectedYear ? "sl-pivot-cell-offerings-single-year" : ""}`}
+                          className={`sl-pivot-cell-offerings ${(selectedYear || visibleCohorts.length === 1) ? "sl-pivot-cell-offerings-single-year" : ""}`}
                           role={selectedYear ? "group" : undefined}
                           aria-label={selectedYear ? `Lưới lớp học phần khóa ${selectedYear}` : undefined}
                         >
@@ -547,7 +577,6 @@ function PivotMatrixView({ offerings, cohorts, selectedYear, canEdit, canDelete,
                                   className="sl-pivot-card-detail-trigger"
                                   onClick={() => onViewDetails(offering)}
                                   aria-label={`Xem chi tiết ${offeringTitle(offering)}`}
-                                  title="Bấm để xem chi tiết"
                                 />
                                 <strong className="sl-pivot-card-title" title={offeringTitle(offering)}>
                                   {offeringTitle(offering)}
@@ -562,7 +591,7 @@ function PivotMatrixView({ offerings, cohorts, selectedYear, canEdit, canDelete,
                                 <div className="sl-pivot-card-stats">
                                   <OfferingStatus offering={offering} />
                                   <div className="sl-pivot-card-actions">
-                                    {(canDelete || canEdit) && <OfferingDeleteButton offering={offering} className="sl-matrix-delete-link"
+                                    {(canDelete || canEdit) && <OfferingDeleteButton offering={offering} compact
                                       onDeleted={onChanged} onScheduleDeleted={onChanged} />}
                                     {canEdit && (offering.canWriteSchedule ?? offering.scopeWritable) !== false && offering.status === "active" && (
                                       <button

@@ -195,7 +195,7 @@ const AppDialog = ({
                           "&:hover": { bgcolor: "#B45309", boxShadow: "none" },
                         }
                       : {
-                          bgcolor: "var(--primary, #0788B8)",
+                          bgcolor: "var(--primary, #00658A)",
                           color: "#FFF",
                           "&:hover": { bgcolor: "var(--primary-dark, #056A8F)", boxShadow: "none" },
                         }),

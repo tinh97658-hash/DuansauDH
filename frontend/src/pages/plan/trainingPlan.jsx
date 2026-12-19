@@ -1,4 +1,5 @@
-import { DocumentCheckIcon, BookOpenIcon, CheckCircleIcon, LightBulbIcon, PencilSquareIcon, PlusIcon, QueueListIcon, RectangleStackIcon, StopIcon, TrashIcon, XMarkIcon } from "../../components/AppIcons";
+import { ArrowUpTrayIcon, DocumentCheckIcon, BookOpenIcon, CheckCircleIcon, LightBulbIcon, PencilSquareIcon, PlusIcon, QueueListIcon, RectangleStackIcon, StopIcon, TrashIcon, XMarkIcon } from "../../components/AppIcons";
+import SubjectImportDialog from "../../features/plan/SubjectImportDialog";
 import { usePermissions } from "../../features/accounts/usePermissions";
 import useTrainingYears from "../../hooks/useTrainingYears";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,7 @@ import {
 
 const SUBJECT_TYPES = [
   { value: "KC", label: "Kiến thức chung", color: "#173E75" },
-  { value: "CS", label: "Kiến thức ngành", color: "#0788B8" },
+  { value: "CS", label: "Kiến thức ngành", color: "#00658A" },
   { value: "CN", label: "Kiến thức chuyên ngành", color: "#137B3B" },
   { value: "TT", label: "Thực tập", color: "#B86216" },
   { value: "TN", label: "Tốt nghiệp", color: "#607486" },
@@ -125,6 +126,7 @@ const TrainingPlan = () => {
   const [subjectSearch, setSubjectSearch] = useState("");
   const [subjectTypeFilter, setSubjectTypeFilter] = useState("ALL");
   const [isAddingSubject, setIsAddingSubject] = useState(false);
+  const [subjectImportOpen, setSubjectImportOpen] = useState(false);
   const [subjectDraft, setSubjectDraft] = useState(initialSubjectDraft(1));
   const [editingSubjectId, setEditingSubjectId] = useState(null);
   const [editingSubjectForm, setEditingSubjectForm] = useState(null);
@@ -1107,8 +1109,8 @@ const TrainingPlan = () => {
           mb: 1.5,
           bgcolor: "#FFF",
           borderColor: "#C6D5E1",
-          borderRadius: "10px",
-          boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+          borderRadius: "4px",
+          boxShadow: "none",
         }}
       >
         <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} useFlexGap alignItems="flex-end" justifyContent="space-between" sx={{ flexWrap: "wrap" }}>
@@ -1169,11 +1171,11 @@ const TrainingPlan = () => {
                 textTransform: "none",
                 color: "#607486",
                 "&.Mui-selected": {
-                  color: "#0788B8",
+                  color: "#00658A",
                 },
               },
               "& .MuiTabs-indicator": {
-                bgcolor: "#0788B8",
+                bgcolor: "#00658A",
                 height: 3,
               },
             }}
@@ -1193,7 +1195,7 @@ const TrainingPlan = () => {
 
       {loading && (
         <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
-          <CircularProgress size={32} sx={{ color: "#0788B8" }} />
+          <CircularProgress size={32} sx={{ color: "#00658A" }} />
         </Box>
       )}
 
@@ -1238,30 +1240,50 @@ const TrainingPlan = () => {
             <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end">
               <Typography variant="caption" sx={{ color: "#607486", fontWeight: 600, mr: 1 }}>
                 Tổng: <strong style={{ color: "#172B3A" }}>{subjectStats.total}</strong> HP (
-                <strong style={{ color: "#0788B8" }}>{subjectStats.totalCredits}</strong> TC)
+                <strong style={{ color: "#00658A" }}>{subjectStats.totalCredits}</strong> TC)
               </Typography>
 
               {isAdmin && (
-                <Button
-                  variant="contained"
-                  size="small"
-                  startIcon={<PlusIcon />}
-                  onClick={handleStartAddSubject}
-                  sx={{
-                    height: 32,
-                    bgcolor: "#0788B8",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    textTransform: "none",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                    borderRadius: "8px",
-                    boxShadow: "none",
-                    "&:hover": { bgcolor: "#056A8F", boxShadow: "none" },
-                  }}
-                >
-                  {isAddingSubject ? "Tiếp tục thêm học phần" : "Thêm dòng mới"}
-                </Button>
+                <>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<ArrowUpTrayIcon />}
+                    disabled={!majorId}
+                    onClick={() => setSubjectImportOpen(true)}
+                    sx={{
+                      height: 32,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      textTransform: "none",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      borderRadius: "var(--control-radius, 4px)",
+                    }}
+                  >
+                    Import Excel
+                  </Button>
+                  <Button
+                    variant="contained"
+                    size="small"
+                    startIcon={<PlusIcon />}
+                    onClick={handleStartAddSubject}
+                    sx={{
+                      height: 32,
+                      bgcolor: "var(--primary, #00658A)",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      textTransform: "none",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                      borderRadius: "var(--control-radius, 4px)",
+                      boxShadow: "none",
+                      "&:hover": { bgcolor: "var(--primary-dark, #004D6B)", boxShadow: "none" },
+                    }}
+                  >
+                    {isAddingSubject ? "Tiếp tục thêm học phần" : "Thêm dòng mới"}
+                  </Button>
+                </>
               )}
             </Stack>
           </Stack>
@@ -1317,7 +1339,7 @@ const TrainingPlan = () => {
                           sx={{ bgcolor: "#F2F9FC", "& td": { py: "4px", px: "6px" } }}
                           onKeyDown={handleSubjectEditKeyDown}
                         >
-                          <TableCell align="center" sx={{ fontSize: 12, fontWeight: 700, color: "#0788B8" }}>
+                          <TableCell align="center" sx={{ fontSize: 12, fontWeight: 700, color: "#00658A" }}>
                             {index + 1}
                           </TableCell>
                           <TableCell>
@@ -1401,18 +1423,19 @@ const TrainingPlan = () => {
                             <Switch
                               size="small"
                               checked={editingSubjectForm.active}
+                              inputProps={{ "aria-label": "Trạng thái mở/đóng học phần" }}
                               onChange={(e) => setEditingSubjectForm((p) => ({ ...p, active: e.target.checked }))}
                             />
                           </TableCell>
                           <TableCell align="center">
                             <Stack direction="row" spacing={0.5} justifyContent="center">
                               <Tooltip title="Lưu (Enter)">
-                                <IconButton size="small" color="primary" onClick={handleSaveEditSubject}>
+                                <IconButton aria-label="Lưu học phần" size="small" color="primary" onClick={handleSaveEditSubject}>
                                   <DocumentCheckIcon fontSize="small" />
                                 </IconButton>
                               </Tooltip>
                               <Tooltip title="Hủy (Esc)">
-                                <IconButton size="small" color="inherit" onClick={handleCancelEditSubject}>
+                                <IconButton aria-label="Hủy chỉnh sửa" size="small" color="inherit" onClick={handleCancelEditSubject}>
                                   <XMarkIcon fontSize="small" />
                                 </IconButton>
                               </Tooltip>
@@ -1495,6 +1518,7 @@ const TrainingPlan = () => {
                         <TableCell align="center">
                           <Tooltip title={isAdmin ? "Bấm để chuyển trạng thái Bài tập lớn" : ""}>
                             <IconButton
+                              aria-label={`Chuyển trạng thái Bài tập lớn: ${row.name}`}
                               size="small"
                               onClick={(e) => { e.stopPropagation(); handleQuickToggleSubject(row, "majorAssignment"); }}
                               disabled={!isAdmin}
@@ -1537,6 +1561,7 @@ const TrainingPlan = () => {
                               <Stack direction="row" spacing={0.5} justifyContent="center">
                                 <Tooltip title="Sửa (Double-click)">
                                   <IconButton
+                                    aria-label={`Sửa học phần ${row.name}`}
                                     size="small"
                                     color="primary"
                                     onClick={(e) => { e.stopPropagation(); handleStartEditSubject(row); }}
@@ -1559,12 +1584,12 @@ const TrainingPlan = () => {
                     onFocusCapture={(event) => { lastDraftInputRef.current = event.target; }}
                     sx={{
                       bgcolor: "#EBF5FB",
-                      border: "2px solid #0788B8",
+                      border: "2px solid #00658A",
                       "& td": { py: "6px", px: "6px" },
                     }}
                     onKeyDown={handleSubjectKeyDown}
                   >
-                    <TableCell align="center" sx={{ fontSize: 12, fontWeight: 700, color: "#0788B8" }}>
+                    <TableCell align="center" sx={{ fontSize: 12, fontWeight: 700, color: "#00658A" }}>
                       {subjects.length + 1}
                     </TableCell>
                     <TableCell>
@@ -1645,18 +1670,19 @@ const TrainingPlan = () => {
                       <Switch
                         size="small"
                         checked={subjectDraft.active}
+                        inputProps={{ "aria-label": "Trạng thái mở/đóng học phần mới" }}
                         onChange={(e) => setSubjectDraft((p) => ({ ...p, active: e.target.checked }))}
                       />
                     </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="Lưu & Thêm tiếp (Enter)">
-                          <IconButton size="small" color="primary" onClick={() => handleSaveSubjectDraft(true)}>
+                          <IconButton aria-label="Lưu và thêm tiếp học phần" size="small" color="primary" onClick={() => handleSaveSubjectDraft(true)}>
                             <DocumentCheckIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="Hủy (Esc)">
-                          <IconButton size="small" color="inherit" onClick={handleCancelAddSubject}>
+                          <IconButton aria-label="Hủy thêm học phần" size="small" color="inherit" onClick={handleCancelAddSubject}>
                             <XMarkIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -1683,7 +1709,9 @@ const TrainingPlan = () => {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "minmax(340px, 34%) minmax(0, 1fr)" },
+            gridTemplateColumns: { xs: "1fr", lg: "minmax(300px, 32%) minmax(0, 1fr)" },
+            minWidth: 0,
+            maxWidth: "100%",
             gap: 1.25,
             alignItems: "stretch",
             minHeight: { xs: "auto", lg: 360 },
@@ -1725,7 +1753,7 @@ const TrainingPlan = () => {
                       fontSize: 12,
                       fontWeight: 700,
                       textTransform: "none",
-                      bgcolor: "#0788B8",
+                      bgcolor: "#00658A",
                       boxShadow: "none",
                       "&:hover": { bgcolor: "#06729b", boxShadow: "none" },
                     }}
@@ -1796,7 +1824,7 @@ const TrainingPlan = () => {
                                   sx={{
                                     cursor: "pointer",
                                     bgcolor: isSelected ? "#EBF5FB !important" : "inherit",
-                                    borderLeft: isSelected ? "4px solid #0788B8" : "4px solid transparent",
+                                    borderLeft: isSelected ? "4px solid #00658A" : "4px solid transparent",
                                     "& td": { py: "8px", fontSize: 12 },
                                   }}
                                 >
@@ -1846,6 +1874,7 @@ const TrainingPlan = () => {
                                       <Tooltip title={linkedClasses.length > 0 ? "Không thể xóa khi còn lớp học áp dụng" : "Xóa CTĐT này"}>
                                         <span>
                                           <IconButton
+                                            aria-label={`Xóa CTĐT ${c.name || c.code || ""}`.trim()}
                                             size="small"
                                             color="error"
                                             disabled={linkedClasses.length > 0 || matrixSaving}
@@ -1903,7 +1932,7 @@ const TrainingPlan = () => {
                         minHeight: 32,
                         fontSize: 12,
                         fontWeight: 700,
-                        bgcolor: "#0788B8",
+                        bgcolor: "#00658A",
                         textTransform: "none",
                       }}
                     >
@@ -1933,9 +1962,9 @@ const TrainingPlan = () => {
                       <Chip
                         size="small"
                         label={`Khóa ${curriculum.applicableFromYear || "—"}`}
-                        sx={{ minHeight: 24, fontSize: 11, fontWeight: 700, bgcolor: "#E1F0F8", color: "#0788B8", border: "1px solid #0788B8" }}
+                        sx={{ minHeight: 24, fontSize: 11, fontWeight: 700, bgcolor: "#E1F0F8", color: "#00658A", border: "1px solid #00658A" }}
                       />
-                      {matrixSaving && <CircularProgress size={14} sx={{ color: "#0788B8" }} />}
+                      {matrixSaving && <CircularProgress size={14} sx={{ color: "#00658A" }} />}
                       {(curriculum.classGroups || []).length > 0 && (
                         <Box sx={{ flexBasis: "100%", mt: "2px !important" }}>
                           <Tooltip title={`Các lớp áp dụng CTĐT này: ${curriculum.classGroups.map((g) => g.code).join(", ")}`}>
@@ -1967,7 +1996,7 @@ const TrainingPlan = () => {
                             fontSize: 11.5,
                             fontWeight: 700,
                             textTransform: "none",
-                            bgcolor: "#0788B8",
+                            bgcolor: "#00658A",
                             boxShadow: "none",
                             "&:hover": { bgcolor: "#06729b", boxShadow: "none" },
                           }}
@@ -2018,7 +2047,7 @@ const TrainingPlan = () => {
                       <Chip
                       size="small"
                       label={`Tổng: ${requiredCredits + electiveCredits} TC`}
-                      sx={{ minHeight: 24, bgcolor: "#EAF4FB", color: "#0788B8", fontSize: 11, fontWeight: 700 }}
+                      sx={{ minHeight: 24, bgcolor: "#EAF4FB", color: "#00658A", fontSize: 11, fontWeight: 700 }}
                       />
                       <Chip
                       size="small"
@@ -2031,7 +2060,7 @@ const TrainingPlan = () => {
                       <FilterSearchField
                         label=""
                         inputLabel="Tìm kiếm học phần trong chương trình đào tạo"
-                        placeholder="Tìm kiếm theo Mã HP và Tên học phần...."
+                        placeholder="Tìm kiếm mã HP, tên học phần..."
                         value={curriculumSubjectSearch}
                         onChange={(event) => setCurriculumSubjectSearch(event.target.value)}
                         sx={{ width: "100%", "& .MuiOutlinedInput-root": { minHeight: 32 } }}
@@ -2039,7 +2068,7 @@ const TrainingPlan = () => {
                     </Stack>
                   </Stack>
 
-                  <TableContainer sx={{ border: "1px solid #D7E4EE", boxShadow: "none !important" }}>
+                  <TableContainer sx={{ border: "1px solid var(--border-light, #CBD5E1)", boxShadow: "none !important", overflowX: "auto", maxWidth: "100%" }}>
                     <Table size="small" aria-label="Danh mục học phần" sx={{ minWidth: 720 }}>
                       <TableHead>
                         <TableRow sx={{ "& th": { bgcolor: "#F0F4F8", color: "#172B3A", fontWeight: 700, fontSize: 13, py: "8px" } }}>
@@ -2093,6 +2122,7 @@ const TrainingPlan = () => {
                                 <TableCell align="center">
                                   <Tooltip title="Loại học phần khỏi CTĐT này">
                                     <IconButton
+                                      aria-label={`Loại học phần ${entry.subject?.name || ""} khỏi CTĐT`.trim()}
                                       size="small"
                                       color="error"
                                       disabled={matrixSaving || curriculumInUse}
@@ -2324,7 +2354,7 @@ const TrainingPlan = () => {
                   height: 32,
                   fontSize: 12,
                   fontWeight: 700,
-                  bgcolor: "#0788B8",
+                  bgcolor: "#00658A",
                   borderRadius: "4px",
                   textTransform: "none",
                   "&:hover": { bgcolor: "#06729b" },
@@ -2488,7 +2518,7 @@ const TrainingPlan = () => {
               Lập chương trình đào tạo theo khóa
             </Typography>
             <Typography variant="caption" sx={{ display: "block", color: "#607486", fontWeight: 400, mt: 0.5 }}>
-              Ngành: <strong>{selectedMajor?.name}</strong> ({selectedMajor?.code}) — Trình độ: {level === "doctorate" ? "Tiến sĩ" : "Thạc sĩ"}
+              Ngành: <strong>{selectedMajor?.name}</strong>{selectedMajor?.code ? ` (${selectedMajor.code})` : ""} — Trình độ: {level === "doctorate" ? "Tiến sĩ" : "Thạc sĩ"}
             </Typography>
             <Typography variant="caption" sx={{ display: "block", color: "#607486", fontWeight: 400, mt: 0.25 }}>
               Một khóa có thể có nhiều CTĐT; mỗi lớp sẽ chọn CTĐT của mình ở trang “Tạo nhóm học viên”.
@@ -2514,7 +2544,7 @@ const TrainingPlan = () => {
                 height: 32,
                 fontSize: 12,
                 fontWeight: 700,
-                bgcolor: "#0788B8",
+                bgcolor: "#00658A",
                 borderRadius: "4px",
                 textTransform: "none",
                 "&:hover": { bgcolor: "#06729b" },
@@ -2619,7 +2649,7 @@ const TrainingPlan = () => {
                     checked={createCurriculumForm.autoPopulateFromCatalog}
                     onChange={(e) => setCreateCurriculumForm((p) => ({ ...p, autoPopulateFromCatalog: e.target.checked }))}
                     size="small"
-                    sx={{ color: "#0788B8", "&.Mui-checked": { color: "#0788B8" } }}
+                    sx={{ color: "#00658A", "&.Mui-checked": { color: "#00658A" } }}
                   />
                 }
                 label={
@@ -2636,6 +2666,19 @@ const TrainingPlan = () => {
             </Paper>
           </Stack>
       </AppDialog>
+
+      <SubjectImportDialog
+        open={subjectImportOpen}
+        onClose={() => setSubjectImportOpen(false)}
+        majorId={majorId}
+        majorName={selectedMajor?.name || ""}
+        program={level}
+        existingSubjects={subjects}
+        onImported={() => {
+          notifySubjectCatalogChanged();
+          return loadData();
+        }}
+      />
 
       <ConfirmDialog
         open={confirmState.open}

@@ -29,7 +29,7 @@ const FilterSearchField = ({
         component="span"
         className="app-filter-label"
         sx={{
-          color: "#526A82",
+          color: "var(--text-secondary, #354959)",
           fontSize: "10.5px",
           fontWeight: 700,
           letterSpacing: ".025em",
@@ -57,18 +57,18 @@ const FilterSearchField = ({
         "& .MuiOutlinedInput-root": {
           height: 38,
           bgcolor: "#fff",
-          borderRadius: "7px",
-          color: "#12263F",
+          borderRadius: "var(--control-radius, 4px)",
+          color: "var(--text-primary, #102333)",
           fontSize: 12,
           transition: "border-color .15s ease, box-shadow .15s ease",
-          "& fieldset": { borderColor: "#B9CBD8" },
-          "&:hover fieldset": { borderColor: "#9FB5C6" },
-          "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(11,127,163,.13)" },
-          "&.Mui-focused fieldset": { borderColor: "#0B7FA3", borderWidth: 1 },
-          "&.Mui-disabled": { bgcolor: "#F8FAFC" },
+          "& fieldset": { borderColor: "var(--dropdown-border, #94A6B8)" },
+          "&:hover fieldset": { borderColor: "var(--border-color, #7C90A3)" },
+          "&.Mui-focused": { boxShadow: "0 0 0 2px rgba(0, 101, 138, 0.18)" },
+          "&.Mui-focused fieldset": { borderColor: "var(--primary, #00658A)", borderWidth: 1.5 },
+          "&.Mui-disabled": { bgcolor: "var(--muted-surface, #F1F5F9)" },
         },
         "& .MuiInputBase-input": { py: 0 },
-        "& .MuiInputBase-input::placeholder": { color: "#5B6F87", opacity: 1 },
+        "& .MuiInputBase-input::placeholder": { color: "var(--text-muted, #526576)", opacity: 1 },
         "& .MuiInputAdornment-root": { mr: "8px" },
       }}
     />

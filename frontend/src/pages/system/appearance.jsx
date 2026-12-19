@@ -6,7 +6,7 @@ import "./appearance.css";
 
 export default function Appearance() {
   const { fontSize, setFontSize, storageError } = useAppearanceSettings();
-  return <FeatureLayout title="Cài đặt giao diện" group="Cài đặt hệ thống" exportConfig={false}>
+  return <FeatureLayout title="Cài đặt giao diện" group="Cài đặt hệ thống" hideHeader exportConfig={false}>
     <Paper variant="outlined" className="appearance-settings" component="section" aria-labelledby="appearance-title">
       <h1 id="appearance-title">Cài đặt giao diện</h1>
       <p>Điều chỉnh cỡ chữ để đọc và thao tác thuận tiện hơn.</p>

@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./accounts.css";
 import {
-  Alert, Box, Button, Checkbox, Chip, CircularProgress, FormControl, FormControlLabel,
-  IconButton, InputAdornment, MenuItem, Paper, Select, Stack, TableBody, TableCell, TableContainer,
+  Alert, Box, Button, Checkbox, Chip, FormControl, FormControlLabel,
+  IconButton, InputAdornment, MenuItem, Paper, Select, Skeleton, Stack, TableBody, TableCell, TableContainer,
   TableRow, TextField, Tooltip, Typography,
 } from "@mui/material";
 import { ArrowRightStartOnRectangleIcon, DocumentDuplicateIcon, KeyIcon, LockClosedIcon, LockOpenIcon, PencilSquareIcon, PlusIcon } from "../../components/AppIcons";
@@ -198,27 +198,27 @@ const Accounts = () => {
   return (
     <FeatureLayout title="Tài khoản nhân sự" group="Tài khoản & phân quyền" desc="Tạo, khóa/mở, đặt lại mật khẩu và phân vai trò cho tài khoản nội bộ."
       exportConfig={false}>
-      <Paper variant="outlined" sx={{ p: 1.5, mb: 1.5, bgcolor: "#FFF", borderColor: "#C6D5E1", borderRadius: "10px", boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)" }}>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} useFlexGap alignItems="flex-end" sx={{ flexWrap: "wrap" }}>
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 1.5, bgcolor: "var(--surface-bg, #FFFFFF)", borderColor: "var(--border-light, #CBD5E1)", borderRadius: "var(--control-radius, 4px)", boxShadow: "none" }}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} useFlexGap alignItems="flex-end" sx={{ flexWrap: "wrap" }}>
           <FilterSearchField
             placeholder="Tìm theo họ tên hoặc email..."
             value={search}
             onChange={(event) => { setSearch(event.target.value); setPage(0); }}
-            sx={{ minWidth: { xs: 0, md: 260 }, width: { xs: "100%", md: "auto" }, flexGrow: 1 }}
+            sx={{ minWidth: { xs: 0, sm: 220 }, maxWidth: { sm: 340 }, width: { xs: "100%", sm: "auto" }, flexGrow: 1 }}
           />
-          <FilterSelectField label="Trạng thái" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", md: 180 } }}>
+          <FilterSelectField label="Trạng thái" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", sm: 165 } }}>
             <MenuItem value="">Tất cả trạng thái</MenuItem>
             <MenuItem value="active">Đang hoạt động</MenuItem>
             <MenuItem value="disabled">Đã khóa</MenuItem>
           </FilterSelectField>
-          <FilterSelectField label="Vai trò" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", md: 220 } }}>
+          <FilterSelectField label="Vai trò" value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", sm: 200 } }}>
             <MenuItem value="">Tất cả vai trò</MenuItem>
             {roles.map((role) => <MenuItem key={role.id} value={role.id}>{role.name}</MenuItem>)}
           </FilterSelectField>
           {canManage && (
             <Button
               variant="contained" startIcon={<PlusIcon />} onClick={openCreate}
-              sx={{ minHeight: 38, px: 2, width: { xs: "100%", md: "auto" }, minWidth: { md: 190 }, flexShrink: 0, bgcolor: "#0788B8", borderRadius: "7px", boxShadow: "none", textTransform: "none", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}
+              sx={{ height: 36, px: 2, ml: { sm: "auto" }, width: { xs: "100%", sm: "auto" }, flexShrink: 0, bgcolor: "var(--primary, #00658A)", borderRadius: "var(--control-radius, 4px)", boxShadow: "none", textTransform: "none", fontWeight: 600, whiteSpace: "nowrap", "&:hover": { bgcolor: "var(--primary-dark, #004D6B)", boxShadow: "none" } }}
             >
               Thêm tài khoản
             </Button>
@@ -232,7 +232,13 @@ const Accounts = () => {
         <ResizableTable columns={columns} storageKey="system-accounts-columns" aria-label="Tài khoản nhân sự">
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 4 }}><CircularProgress size={28} /></TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`} aria-busy="true">
+                  {columns.map((col) => (
+                    <TableCell key={col.key}><Skeleton variant="text" height={20} width="80%" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Chưa có tài khoản phù hợp.</TableCell></TableRow>
             ) : visible.map((account) => (

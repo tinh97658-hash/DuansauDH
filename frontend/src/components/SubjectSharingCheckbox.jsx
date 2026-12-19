@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Checkbox, Divider, InputAdornment, ListItemText, ListSubheader, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { toast } from "react-toastify";
-import { MagnifyingGlassIcon } from "./AppIcons";
+import { ExclamationTriangleIcon, MagnifyingGlassIcon } from "./AppIcons";
 import { isCommonMajor } from "../utils/majorScope";
 import { matchingSharingMajorIds } from "../utils/subjectSharing";
 
@@ -75,7 +75,12 @@ export default function SubjectSharingCheckbox({ subject, majors = [], subjects 
         data-dropdown-min-width="380" onOpen={() => { setSearch(""); setOpen(true); }} onClose={() => setOpen(false)}
         onChange={handleChange} onClick={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()} displayEmpty
-        renderValue={(values) => invalidSelected.length ? `${values.length} ngành ⚠`
+        renderValue={(values) => invalidSelected.length ? (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+            {values.length} ngành
+            <ExclamationTriangleIcon aria-hidden="true" sx={{ fontSize: 13 }} />
+          </span>
+        )
           : values.length ? (values.length === candidates.length ? "Tất cả ngành" : `${values.length} ngành`) : "Riêng ngành"}
         inputProps={{ "aria-label": `Phạm vi học chung: ${subject.name || "Học phần mới"}` }}
         sx={{

@@ -50,7 +50,7 @@ describe("Ribbon current-session POST logout", () => {
     expect(await screen.findByRole('heading', { name: 'Login page' })).toBeInTheDocument();
   });
   it.each([
-    ["Thông tin về đơn vị", "/system/unit-info"], ["Về trang chủ", "/"],
+    ["Cài đặt giao diện", "/system/appearance"], ["Về trang chủ", "/"],
   ])("confirms unsaved grades before navigating with %s", async (label, destination) => {
     renderPage(false, true); fireEvent.click(screen.getByRole("button", { name: label }));
     fireEvent.click(await screen.findByText("Ở lại")); expect(screen.getByTestId("route")).toHaveTextContent("/system/change-password");

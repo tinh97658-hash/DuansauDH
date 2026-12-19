@@ -140,7 +140,7 @@ export default function AdmissionEvaluationPanel({ record, isAdmin = false, disa
                 fontSize: "13px",
                 "& fieldset": { borderColor: "#c5d1db" },
                 "&:hover fieldset": { borderColor: "#8fa6b9" },
-                "&.Mui-focused fieldset": { borderColor: "var(--primary, #0788B8)", borderWidth: "1.5px" },
+                "&.Mui-focused fieldset": { borderColor: "var(--primary, #00658A)", borderWidth: "1.5px" },
               },
             }}
           />

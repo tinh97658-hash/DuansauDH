@@ -64,7 +64,8 @@ it("selects only eligible majors and can clear stale saved selections explicitly
 it("keeps the saved-scope warning compact and exposes its full explanation on hover", () => {
   mount(vi.fn(), []);
   const control = screen.getByLabelText("Phạm vi học chung: Triết học");
-  expect(control).toHaveTextContent("1 ngành ⚠");
+  expect(control).toHaveTextContent("1 ngành");
+  expect(control.querySelector('[data-heroicon="ExclamationTriangleIcon"]')).toBeInTheDocument();
   expect(control).not.toHaveTextContent("(1 chưa phù hợp)");
   expect(control.closest('.MuiInputBase-root')).toHaveAttribute('title', expect.stringContaining('1 ngành chưa phù hợp'));
 });

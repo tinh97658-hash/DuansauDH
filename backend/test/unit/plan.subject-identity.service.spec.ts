@@ -174,11 +174,12 @@ describe("PlanService Subject logical identity", () => {
     );
   });
 
-  it("stores the selected major scope and derives the legacy sharing flag", async () => {
+  it("stores the selected major scope, derives the legacy sharing flag, and syncs counterpart majors", async () => {
     const { service, subjects, majors } = buildService();
     const targetMajorId = "11111111-1111-4111-8111-111111111111";
+    const counterpart = subject({ id: "counterpart-1", majorId: targetMajorId, name: "Học phần mới", credits: 3, sharedMajorIds: [], allowCrossMajor: false });
     majors.findAll.mockResolvedValue([{ id: targetMajorId }]);
-    subjects.findAll.mockResolvedValue([subject({ majorId: targetMajorId, name: "Học phần mới", credits: 3 })]);
+    subjects.findAll.mockResolvedValue([counterpart]);
     subjects.create.mockResolvedValue(subject({ id: "scoped-subject", sharedMajorIds: [targetMajorId], allowCrossMajor: true }));
 
     await service.createSubject(createDto({ sharedMajorIds: [targetMajorId] }));
@@ -187,6 +188,47 @@ describe("PlanService Subject logical identity", () => {
       sharedMajorIds: [targetMajorId],
       allowCrossMajor: true,
     }), { transaction });
+    expect(counterpart.update).toHaveBeenCalledWith(
+      { sharedMajorIds: ["major-2"], allowCrossMajor: true },
+      { transaction },
+    );
+  });
+
+  it("reciprocally adds and removes sharedMajorIds on counterpart majors when updating sharing scope", async () => {
+    const { service, subjects, majors, sequelize } = buildService();
+    const majorA = "major-2";
+    const majorB = "11111111-1111-4111-8111-111111111111";
+    const subjectA = subject({ id: "sub-a", majorId: majorA, name: "Kinh tế học", credits: 2, sharedMajorIds: [], allowCrossMajor: false });
+    const subjectB = subject({ id: "sub-b", majorId: majorB, name: "Kinh tế học", credits: 2, sharedMajorIds: [], allowCrossMajor: false });
+    subjects.findByPk.mockResolvedValue(subjectA);
+    majors.findAll.mockResolvedValue([{ id: majorB }]);
+    subjects.findAll.mockResolvedValue([subjectB]);
+    sequelize.query.mockResolvedValue([{ used: false }]);
+
+    await service.updateSubject(subjectA.id, { sharedMajorIds: [majorB] });
+
+    expect(subjectA.update).toHaveBeenCalledWith(
+      expect.objectContaining({ sharedMajorIds: [majorB], allowCrossMajor: true }),
+      { transaction },
+    );
+    expect(subjectB.update).toHaveBeenCalledWith(
+      { sharedMajorIds: [majorA], allowCrossMajor: true },
+      { transaction },
+    );
+
+    // Now remove majorB from subjectA -> majorA should be removed from subjectB
+    subjectA.sharedMajorIds = [majorB];
+    subjectA.allowCrossMajor = true;
+    subjectB.sharedMajorIds = [majorA];
+    subjectB.allowCrossMajor = true;
+    subjectB.update.mockClear();
+
+    await service.updateSubject(subjectA.id, { sharedMajorIds: [] });
+
+    expect(subjectB.update).toHaveBeenCalledWith(
+      { sharedMajorIds: [], allowCrossMajor: false },
+      { transaction },
+    );
   });
 
   it.each([

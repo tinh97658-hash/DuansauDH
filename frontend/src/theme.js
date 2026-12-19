@@ -5,12 +5,12 @@ import React from "react";
 import { ArrowDownIcon, CheckCircleIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ExclamationTriangleIcon, InformationCircleIcon, MinusIcon, StopIcon, XCircleIcon, XMarkIcon } from "./components/AppIcons";
 
 export const APP_FONT_FAMILY = '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif';
-export const TABLE_BORDER_COLOR = "#687C8E";
-export const TABLE_ROW_BORDER_COLOR = "#718292";
-export const TABLE_HEADER_BACKGROUND = "#DCE7F1";
+export const TABLE_BORDER_COLOR = "#94A6B8";
+export const TABLE_ROW_BORDER_COLOR = "#CBD5E1";
+export const TABLE_HEADER_BACKGROUND = "#E8F0F7";
 export const TABLE_BORDER_RADIUS = 0;
-export const TABLE_HOVER_BACKGROUND = "#EAF2F8";
-export const CONTROL_BORDER_RADIUS = 0;
+export const TABLE_HOVER_BACKGROUND = "#EFF6FC";
+export const CONTROL_BORDER_RADIUS = 4;
 
 const iconForegrounds = {
   default: "var(--icon-neutral, #243746)",
@@ -78,7 +78,7 @@ export const theme = createTheme({
       contrastText: "#FFFFFF",
     },
     background: {
-      default: "#F5F7F8",
+      default: "#F7F8FA",
       paper: "#FFFFFF",
     },
     text: {
@@ -86,7 +86,7 @@ export const theme = createTheme({
       secondary: "#354959",
       disabled: "#526576",
     },
-    divider: "#718292",
+    divider: "#CBD5E1",
     success: {
       main: "#137B3B",
       light: "#E6F4EA",
@@ -171,7 +171,7 @@ export const theme = createTheme({
         "@keyframes mui-auto-fill": { from: { display: "block" } },
         "@keyframes mui-auto-fill-cancel": { from: { display: "block" } },
         body: {
-          backgroundColor: "#F5F7F8",
+          backgroundColor: "#F7F8FA",
           color: "#102333",
           fontFamily: APP_FONT_FAMILY,
           fontSize: "12.5px",
@@ -195,11 +195,21 @@ export const theme = createTheme({
           fontWeight: 600,
           fontSize: "12.5px",
           fontFamily: "inherit",
-          borderRadius: 0,
+          borderRadius: CONTROL_BORDER_RADIUS,
           boxShadow: "none",
           padding: "6px 14px",
+          transition: "background-color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1), color 150ms cubic-bezier(0.2, 0, 0, 1)",
           "&:hover": {
             boxShadow: "none",
+          },
+          "&:focus-visible": {
+            outline: "2px solid var(--focus-ring, #00658A)",
+            outlineOffset: "2px",
+          },
+          "&.Mui-disabled": {
+            color: "#526576",
+            borderColor: "#CBD5E1",
+            backgroundColor: "#F1F5F9",
           },
         },
         containedPrimary: {
@@ -227,7 +237,7 @@ export const theme = createTheme({
           },
         },
         outlined: {
-          borderColor: "#718292",
+          borderColor: "#7C90A3",
           color: "#102333",
           "&:hover": {
             borderColor: "#00658A",
@@ -246,11 +256,16 @@ export const theme = createTheme({
     MuiIconButton: {
       styleOverrides: {
         root: ({ ownerState }) => ({
-          borderRadius: 0,
+          borderRadius: CONTROL_BORDER_RADIUS,
           color: iconForegrounds[ownerState.color || "default"],
+          transition: "background-color 150ms cubic-bezier(0.2, 0, 0, 1), color 150ms cubic-bezier(0.2, 0, 0, 1)",
           "&.Mui-disabled": { color: "var(--icon-disabled, #526576)" },
           "&:hover": {
-            backgroundColor: "#F0F4F8",
+            backgroundColor: "#EFF6FC",
+          },
+          "&:focus-visible": {
+            outline: "2px solid var(--focus-ring, #00658A)",
+            outlineOffset: "2px",
           },
         }),
       },
@@ -261,22 +276,22 @@ export const theme = createTheme({
           backgroundImage: "none",
         },
         outlined: {
-          borderColor: "#718292",
-          borderRadius: 0,
+          borderColor: "#CBD5E1",
+          borderRadius: CONTROL_BORDER_RADIUS,
           boxShadow: "none",
         },
         elevation1: {
           boxShadow: "none",
-          border: "1px solid #718292",
-          borderRadius: 0,
+          border: "1px solid #CBD5E1",
+          borderRadius: CONTROL_BORDER_RADIUS,
         },
       },
     },
     MuiCard: {
       styleOverrides: {
         root: {
-          border: "1px solid #718292",
-          borderRadius: 0,
+          border: "1px solid #CBD5E1",
+          borderRadius: CONTROL_BORDER_RADIUS,
           boxShadow: "none",
         },
       },
@@ -289,10 +304,10 @@ export const theme = createTheme({
           fontSize: 13,
           color: "#102333",
           "& .MuiOutlinedInput-notchedOutline": {
-            borderColor: "#B9CBD8",
+            borderColor: "#94A6B8",
           },
           "&:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: "#9FB5C6",
+            borderColor: "#7C90A3",
           },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
             borderColor: "#00658A",
@@ -329,8 +344,9 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ ownerState }) => ({ '& .MuiMenu-paper': dropdownMenuStyles(ownerState?.anchorEl) }),
         paper: {
-          border: '1px solid var(--dropdown-border, #B9CBD8)', borderRadius: 0,
+          border: '1px solid var(--dropdown-border, #94A6B8)', borderRadius: CONTROL_BORDER_RADIUS,
           backgroundColor: '#fff', color: '#102333', overflowX: 'hidden',
+          boxShadow: '0 8px 24px rgba(16, 35, 51, 0.10)',
           maxHeight: 'min(360px, calc(100dvh - 32px))',
         },
         list: { paddingTop: 4, paddingBottom: 4, boxSizing: 'border-box' },
@@ -401,7 +417,7 @@ export const theme = createTheme({
           border: `1px solid ${TABLE_BORDER_COLOR}`,
           borderRadius: TABLE_BORDER_RADIUS,
           backgroundColor: "#FFFFFF",
-          boxShadow: "0 5px 18px rgba(23, 62, 117, 0.06)",
+          boxShadow: "none",
         },
       },
     },
@@ -452,13 +468,13 @@ export const theme = createTheme({
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 0,
+          borderRadius: CONTROL_BORDER_RADIUS,
           fontWeight: 600,
           fontSize: "11px",
           height: "22px",
         },
         outlined: {
-          borderColor: "#718292",
+          borderColor: "#94A6B8",
         },
       },
     },
@@ -466,9 +482,9 @@ export const theme = createTheme({
       defaultProps: { fullScreen: false },
       styleOverrides: {
         paper: {
-          borderRadius: 0,
-          border: "1px solid #718292",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+          borderRadius: CONTROL_BORDER_RADIUS,
+          border: "1px solid #94A6B8",
+          boxShadow: "0 12px 32px rgba(16, 35, 51, 0.14)",
         },
       },
     },
@@ -477,10 +493,10 @@ export const theme = createTheme({
         root: {
           fontSize: "15px",
           fontWeight: 700,
-          color: "var(--dialog-title-text, #123b63)",
-          borderBottom: "1px solid #e2e8f0",
-          padding: "12px 18px",
-          background: "var(--dialog-title-bg, #ffffff)",
+          color: "var(--dialog-title-text, #173E75)",
+          borderBottom: "1px solid #CBD5E1",
+          padding: "14px 20px",
+          background: "var(--dialog-title-bg, #FFFFFF)",
           "& .MuiTypography-root, & .MuiIconButton-root": { color: "inherit" },
         },
       },
@@ -488,17 +504,18 @@ export const theme = createTheme({
     MuiDialogContent: {
       styleOverrides: {
         root: {
-          padding: "var(--dialog-content-inset, 3mm)",
-          ".MuiDialogTitle-root + &": { paddingTop: "var(--dialog-content-inset, 3mm)" },
+          padding: "var(--dialog-content-inset, 16px)",
+          ".MuiDialogTitle-root + &": { paddingTop: "var(--dialog-content-inset, 16px)" },
         },
       },
     },
     MuiDialogActions: {
       styleOverrides: {
         root: {
-          borderTop: "1px solid #718292",
-          padding: "10px 18px",
-          backgroundColor: "#FAFBFC",
+          borderTop: "1px solid #CBD5E1",
+          padding: "12px 20px",
+          backgroundColor: "#F8FAFC",
+          gap: "8px",
         },
       },
     },
@@ -545,7 +562,7 @@ export const theme = createTheme({
           const tone = alertTones[severity] || alertTones.info;
           const isFilled = ownerState.variant === "filled";
           return {
-            borderRadius: "6px",
+            borderRadius: `${CONTROL_BORDER_RADIUS}px`,
             fontSize: "12.5px",
             lineHeight: 1.5,
             padding: "9px 14px",

@@ -69,3 +69,142 @@ export function previewSubjectSigningImport(imported, roster) {
       ...(value.assignmentScore !== undefined ? { assignmentScore: value.assignmentScore } : {}) }];
   });
 }
+
+/**
+ * Row-by-row inspection for the 3-step Preview -> Kiểm tra -> Xác nhận wizard.
+ * Collects per-row valid changes and per-row errors (with rawValues) so users
+ * can export failed rows back to Excel and still import valid rows.
+ */
+export async function inspectSubjectSigningImport(buffer, offeringId, roster) {
+  if (!buffer || buffer.byteLength > 5 * 1024 * 1024) throw new Error("Chỉ nhận file Excel tối đa 5 MB.");
+  const module = await import("exceljs");
+  const book = new (module.default || module).Workbook();
+  try { await book.xlsx.load(buffer); } catch { throw new Error("Không đọc được file .xlsx. Hãy dùng file Excel xuất từ hệ thống."); }
+  const sheet = book.getWorksheet("Theo dõi môn học"), metadata = book.getWorksheet("_SDH_IMPORT");
+  if (!sheet || !metadata || metadata.getCell("A1").value !== "SDH_COMPONENT_IMPORT" || metadata.getCell("B1").value !== 1)
+    throw new Error("File thiếu thông tin nhận diện. Hãy xuất lại mẫu Excel từ hệ thống; file cũ không hỗ trợ import.");
+  if (metadata.getCell("A2").value !== offeringId) throw new Error("File không thuộc lớp học phần đang chọn.");
+  const [testColumn, assignmentColumn, idColumn, nameColumn, firstRow, count] = Array.from({ length: 6 }, (_, i) => metadata.getCell(3, i + 1).value);
+  if (![testColumn, assignmentColumn, idColumn, nameColumn].every(value => Number.isInteger(value) && value >= 1 && value <= 256)
+    || firstRow !== 10 || !Number.isInteger(count) || count < 1 || count > 1000 || metadata.rowCount !== count + 4
+    || new Set([testColumn, assignmentColumn, idColumn, nameColumn]).size !== 4
+    || sheet.getCell(9, testColumn).value !== "Điểm KT" || sheet.getCell(9, assignmentColumn).value !== "Điểm TL/BTL"
+    || sheet.getCell(9, idColumn).value !== "SDH_PARTICIPANT_ID") {
+    throw new Error("Cấu trúc mẫu Excel đã thay đổi. Hãy giữ nguyên hàng tiêu đề và các cột của mẫu.");
+  }
+
+  const identities = new Map();
+  for (let i = 0; i < count; i++) {
+    const id = scalar(metadata.getCell(5 + i, 1), "Mã học viên");
+    const name = scalar(metadata.getCell(5 + i, 2), "Họ tên");
+    if (typeof id !== "string" || !id || id.length > 80 || identities.has(id) || typeof name !== "string") {
+      throw new Error("Danh sách định danh học viên không hợp lệ.");
+    }
+    identities.set(id, name);
+  }
+
+  const byId = new Map((roster || []).map(row => [row.participantId, row]));
+  const headers = ["Mã HV", "Họ tên", "Điểm KT", "Điểm TL/BTL"];
+  const seen = new Set();
+  const previewRows = [];
+  const validRows = [];
+  const errorRows = [];
+  let skippedCount = 0;
+
+  const formatRawCell = (cell) => {
+    const val = cell.value;
+    if (val == null) return "";
+    if (typeof val === "object") return "(Công thức)";
+    return String(val).trim();
+  };
+
+  for (let i = 0; i < count; i++) {
+    const rowNumber = firstRow + i;
+    const rawId = sheet.getCell(rowNumber, idColumn).value;
+    const rawName = sheet.getCell(rowNumber, nameColumn).value;
+    const rawTest = formatRawCell(sheet.getCell(rowNumber, testColumn));
+    const rawAssign = formatRawCell(sheet.getCell(rowNumber, assignmentColumn));
+    const id = typeof rawId === "string" || typeof rawId === "number" ? String(rawId) : "";
+    const nameText = typeof rawName === "string" || typeof rawName === "number" ? String(rawName) : "";
+    const current = byId.get(id);
+
+    if (rawTest === "" && rawAssign === "") {
+      skippedCount++;
+      continue;
+    }
+
+    previewRows.push({
+      rowNumber,
+      code: current?.code || "—",
+      fullName: nameText || current?.fullName || "—",
+      rawTest: rawTest || "Giữ nguyên",
+      rawAssign: rawAssign || "Giữ nguyên",
+    });
+
+    const messages = [];
+    if (!identities.has(id) || seen.has(id) || normalizedName(nameText) !== normalizedName(identities.get(id))) {
+      messages.push("Mã định danh và họ tên không khớp hoặc học viên bị trùng.");
+    }
+    seen.add(id);
+
+    let testScore;
+    let assignmentScore;
+    try {
+      testScore = readScore(sheet.getCell(rowNumber, testColumn), "Điểm KT");
+    } catch (err) {
+      messages.push(err.message);
+    }
+    try {
+      assignmentScore = readScore(sheet.getCell(rowNumber, assignmentColumn), "Điểm TL/BTL");
+    } catch (err) {
+      messages.push(err.message);
+    }
+
+    if (!messages.length) {
+      if (!current || normalizedName(nameText) !== normalizedName(current.fullName)) {
+        messages.push("Không khớp danh sách học viên hiện tại. Hãy xuất lại file.");
+      } else if (current.canEditGrade === false || current.profileForeignLanguageExempt || current.studyLeaveFailure) {
+        messages.push("Không được sửa điểm do quyền truy cập hoặc trạng thái hồ sơ.");
+      }
+    }
+
+    if (messages.length > 0) {
+      errorRows.push({
+        rowNumber,
+        code: current?.code || "—",
+        fullName: nameText || current?.fullName || "—",
+        rawTest,
+        rawAssign,
+        messages,
+        rawValues: [current?.code || "", nameText || current?.fullName || "", rawTest, rawAssign],
+      });
+      continue;
+    }
+
+    const oldTestScore = numericScore(current.testScore);
+    const oldAssignmentScore = numericScore(current.assignmentScore);
+    const changed = (testScore !== undefined && testScore !== oldTestScore)
+      || (assignmentScore !== undefined && assignmentScore !== oldAssignmentScore);
+    if (!changed) {
+      skippedCount++;
+      continue;
+    }
+
+    validRows.push({
+      rowNumber,
+      participantId: id,
+      fullName: current.fullName,
+      code: current.code,
+      oldTestScore,
+      oldAssignmentScore,
+      ...(testScore !== undefined ? { testScore } : {}),
+      ...(assignmentScore !== undefined ? { assignmentScore } : {}),
+    });
+  }
+
+  if (!previewRows.length) throw new Error("File chưa có điểm KT hoặc TL/BTL để nhập.");
+  if (!validRows.length && !errorRows.length) {
+    throw new Error("Các điểm trong file đã trùng với điểm hiện tại, không có thay đổi cần lưu.");
+  }
+  return { headers, previewRows, validRows, errorRows, skippedCount };
+}

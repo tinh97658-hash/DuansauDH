@@ -5,7 +5,7 @@ export function dropdownAnchor(anchorEl) {
     ? anchor.closest('.MuiInputBase-root') || anchor : anchor;
 }
 
-export function dropdownMenuGeometry(anchorEl, { allowFlip = true, menuHeight = 360, minWidth = 0 } = {}) {
+export function dropdownMenuGeometry(anchorEl, { allowFlip = true, menuHeight = 360, minWidth = 0, align = 'left' } = {}) {
   const anchor = dropdownAnchor(anchorEl);
   const bounds = anchor?.getBoundingClientRect();
   if (!bounds?.width) return null;
@@ -21,16 +21,19 @@ export function dropdownMenuGeometry(anchorEl, { allowFlip = true, menuHeight = 
   const maxHeight = Math.min(360, upwards ? above : below);
   const desiredTop = upwards ? bounds.top - 4 - Math.min(menuHeight, maxHeight) : bounds.bottom + 4;
   const top = Math.max(viewportTop + 8, Math.min(desiredTop, viewportTop + viewportHeight - Math.min(menuHeight, maxHeight) - 8));
-  return { width, left: allowFlip || minWidth > 0 ? Math.max(viewportLeft + 8, Math.min(bounds.left, viewportLeft + viewportWidth - width - 8)) : bounds.left,
+  const rawLeft = align === 'right' ? bounds.right - width : bounds.left;
+  return { width, left: allowFlip || minWidth > 0 || align === 'right' ? Math.max(viewportLeft + 8, Math.min(rawLeft, viewportLeft + viewportWidth - width - 8)) : bounds.left,
     top, maxHeight };
 }
 
 export function dropdownMenuStyles(anchorEl) {
   const anchor = dropdownAnchor(anchorEl);
   const requestedWidth = Number(anchor?.getAttribute?.('data-dropdown-min-width'));
+  const align = anchor?.getAttribute?.('data-dropdown-align') === 'right' ? 'right' : 'left';
   const geometry = dropdownMenuGeometry(anchorEl, {
     allowFlip: anchor?.getAttribute?.('data-dropdown-placement') !== 'bottom',
     minWidth: Number.isFinite(requestedWidth) ? Math.max(0, requestedWidth) : 0,
+    align,
   });
   if (!geometry) return {};
   const bounds = anchor.getBoundingClientRect();
@@ -46,7 +49,7 @@ export function dropdownMenuStyles(anchorEl) {
     top: upwards ? 'auto !important' : `${geometry.top}px !important`,
     bottom: upwards ? `${view.innerHeight - bounds.top + 4}px !important` : 'auto !important',
     maxHeight: `${geometry.maxHeight}px !important`, minHeight: '0 !important',
-    margin: '0 !important', transformOrigin: `${upwards ? 'bottom' : 'top'} left !important`, overflowY: 'auto',
+    margin: '0 !important', transformOrigin: `${upwards ? 'bottom' : 'top'} ${align} !important`, overflowY: 'auto',
     boxSizing: 'border-box',
   };
 }

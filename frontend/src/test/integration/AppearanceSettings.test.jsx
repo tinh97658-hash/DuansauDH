@@ -16,12 +16,12 @@ afterEach(() => vi.restoreAllMocks());
 it("applies, persists, restores and resets the selected size", () => {
   const first = view();
   expect(screen.getByRole("radio", { name: "Mặc định (100%)" })).toBeChecked();
-  fireEvent.click(screen.getByRole("radio", { name: "150%" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Tối đa (150%)" }));
   expect(document.documentElement).toHaveAttribute("data-font-size", "150");
   expect(localStorage.getItem(FONT_SIZE_KEY)).toBe("150");
   first.unmount();
   view();
-  expect(screen.getByRole("radio", { name: "150%" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "Tối đa (150%)" })).toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: "Khôi phục mặc định" }));
   expect(document.documentElement).toHaveAttribute("data-font-size", "100");
   expect(localStorage.getItem(FONT_SIZE_KEY)).toBe("100");
@@ -64,7 +64,7 @@ it("deduplicates matching tab/group breadcrumbs and switches font size from the 
   const fontTrigger = screen.getByRole("button", { name: "Cỡ chữ giao diện: 100%" });
   fireEvent.click(fontTrigger);
   const menu = await screen.findByRole("menu", { name: "Cỡ chữ giao diện" });
-  fireEvent.click(within(menu).getByRole("menuitem", { name: "150%" }));
+  fireEvent.click(within(menu).getByRole("menuitem", { name: "Tối đa (150%)" }));
 
   expect(document.documentElement).toHaveAttribute("data-font-size", "150");
   expect(localStorage.getItem(FONT_SIZE_KEY)).toBe("150");

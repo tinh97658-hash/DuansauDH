@@ -41,7 +41,7 @@ import { navigateScoreGrid } from "../../utils/scoreGridNavigation";
 import { stageOf, sortOfferingChoices } from "../../features/exams/offeringStages";
 import { offeringOptions, useOfferingMenu } from "../../features/exams/OfferingOptions";
 
-const panelSx = { borderColor: "#D7E4EE", borderRadius: 0, bgcolor: "#fff", boxShadow: "none" };
+const panelSx = { borderColor: "var(--border-light, #CBD5E1)", borderRadius: "var(--control-radius, 4px)", bgcolor: "#fff", boxShadow: "none" };
 const inputSx = {
   "& .MuiOutlinedInput-root": {
     height: 30, fontSize: 12, borderRadius: 0, bgcolor: "transparent",
@@ -411,7 +411,7 @@ export default function ExamLists() {
       ? 'Tư cách thi'
       : column.label;
     return { ...column, width: columnWidths[column.key],
-      minWidth: column.key === 'index' ? 40 : column.key === 'notes' ? 240 : Math.min(columnWidths[column.key], column.minWidth || 72),
+      minWidth: column.key === 'index' ? 52 : column.key === 'code' ? 145 : column.key === 'notes' ? 240 : Math.min(columnWidths[column.key], column.minWidth || 72),
       stretch: blank ? column.key === 'notes' : column.key === 'lastName',
       ...(calculatedColumns.has(column.key) ? { header: <span className="exam-calculated-label">{label}</span> } : {}),
       ...(['letter', 'attempts', 'result'].includes(column.key) ? { align: 'center' } : {}),
@@ -470,7 +470,7 @@ export default function ExamLists() {
                 || candidates.find(entry => subjectNameKey(entry.subject) === selectedName) || candidates[0]);
             });
           }}><MenuItem value="">Tất cả chuyên ngành</MenuItem>{majors.map((major) => <MenuItem key={major.id} value={major.id}>{major.name}</MenuItem>)}</FilterSelectField>
-          <FilterSelectField label="Năm" value={yearFilter} disabled={optionsLoading || saving || exporting} sx={{ flex: "0 1 105px", minWidth: 100 }} onChange={(event) => {
+          <FilterSelectField label="Năm" value={yearFilter} disabled={optionsLoading || saving || exporting} sx={{ flex: "0 1 140px", minWidth: 132 }} onChange={(event) => {
             const next = event.target.value;
             requestChange(() => {
               setYearFilter(next); setIntakeRound("");
@@ -560,7 +560,7 @@ export default function ExamLists() {
                 </TableCell>
                 <TableCell title={name.familyAndMiddle}>{name.familyAndMiddle}</TableCell><TableCell title={name.givenName}>{name.givenName}</TableCell>
                 <TableCell align="center">{displayGradeDate(row.dob)}</TableCell><TableCell align="center">{row.gender || "—"}</TableCell>
-                <TableCell align="center" className="exam-derived-cell"><Checkbox size="small" disabled checked={row.eligible === true} inputProps={{ "aria-label": `Tư cách thi ${row.code}` }} sx={{ "&.Mui-checked.Mui-disabled": { color: "#0788B8" } }} />
+                <TableCell align="center" className="exam-derived-cell"><Checkbox size="small" disabled checked={row.eligible === true} inputProps={{ "aria-label": `Tư cách thi ${row.code}` }} sx={{ "&.Mui-checked.Mui-disabled": { color: "#00658A" } }} />
                   {row.eligible !== true && <Typography variant="caption" component="div">{row.examExempt ? "Miễn thi" : row.eligible === false ? "Không đủ tư cách" : "Chưa đủ điểm"}</Typography>}
                 </TableCell>
                 <TableCell align="center" title={row.profileForeignLanguageExempt ? "Miễn thi ngoại ngữ theo hồ sơ học viên" : undefined}><Checkbox size="small" disabled={rowLocked||!componentEditable} checked={row.examExempt} inputProps={{ "aria-label": `Miễn thi ${row.code}` }} onChange={(event) => edit(row.participantId, { examExempt: event.target.checked, result: event.target.checked ? "exempt" : "pending" })} /></TableCell>

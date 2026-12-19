@@ -8,7 +8,8 @@ import {
   FormControl, IconButton, MenuItem, Paper, Select, Stack, TableBody,
   TableCell, TableContainer, TableRow, TextField, Tooltip, Typography,
 } from "@mui/material";
-import { PencilSquareIcon, PlusIcon, TrashIcon } from "../../components/AppIcons";
+import { ArrowUpTrayIcon, PencilSquareIcon, PlusIcon, TrashIcon } from "../../components/AppIcons";
+import BridgeCourseImportDialog from "../../features/masters/BridgeCourseImportDialog";
 import FeatureLayout from "../../components/FeatureLayout";
 import InlineReportExport from "../../components/InlineReportExport";
 import { tableReport } from "../../utils/reportExport";
@@ -55,7 +56,7 @@ const compactControlSx = {
     fontWeight: 500,
     "& fieldset": { borderColor: "#c5d1db" },
     "&:hover fieldset": { borderColor: "#8fa6b9" },
-    "&.Mui-focused fieldset": { borderColor: "var(--primary, #0788B8)", borderWidth: "1.5px" },
+    "&.Mui-focused fieldset": { borderColor: "var(--primary, #00658A)", borderWidth: "1.5px" },
   },
   "& .MuiOutlinedInput-input": {
     height: "auto",
@@ -91,7 +92,7 @@ export default function BridgeCourse() {
   const [pageSize, setPageSize] = useState(25);
   const [loading, setLoading] = useState(true), [error, setError] = useState("");
   const listRequestVersion = useRef(0);
-  const [open, setOpen] = useState(false), [editing, setEditing] = useState(null), [form, setForm] = useState(blank(String(now))), [saving, setSaving] = useState(false), [deleting, setDeleting] = useState(null);
+  const [open, setOpen] = useState(false), [importOpen, setImportOpen] = useState(false), [editing, setEditing] = useState(null), [form, setForm] = useState(blank(String(now))), [saving, setSaving] = useState(false), [deleting, setDeleting] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -194,11 +195,16 @@ export default function BridgeCourse() {
     <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 1.25 }}>
       {[["Tổng đăng ký", summary.total, "#087da5"], ["Đã phân công", summary.assigned, "#667085"], ["Đang học", summary.studying, "#168bc2"], ["Đạt / miễn", summary.passed, "#168b63"], ["Không đạt", summary.failed, "#c0392b"]].map(([label, value, color]) => <Paper key={label} variant="outlined" sx={{ px: 1.5, py: .75, minHeight: 48, flex: 1, borderRadius: "6px" }}><Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: 11.5, lineHeight: 1.35 }}>{label}</Typography><Typography variant="h5" fontWeight={700} sx={{ color, fontSize: 18, lineHeight: 1.2 }}>{value || 0}</Typography></Paper>)}
     </Stack>
-    <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderColor: "#C6D5E1", borderRadius: "10px", boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)" }}>
+    <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderColor: "#C6D5E1", borderRadius: "4px", boxShadow: "none" }}>
       <Stack className="app-filter-toolbar" direction="row" gap={1.25} alignItems="flex-end" justifyContent="space-between">
         <FilterSearchField placeholder="Tìm học viên, học phần..." value={search} onChange={(e) => setSearch(e.target.value)} sx={{ flex: "1 1 320px", minWidth: "min(100%, 260px)", maxWidth: { lg: 560 } }} />
         <Stack direction="row" gap={1} alignItems="flex-end" sx={{ flexShrink: 0, ml: "auto" }}>
-          {admin && <Button variant="contained" size="small" startIcon={<PlusIcon />} onClick={create} sx={{ height: 38, px: 1.75, bgcolor: "#0788B8", fontSize: 12, borderRadius: "7px", boxShadow: "none", textTransform: "none", fontWeight: 700, whiteSpace: "nowrap", "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}>Đăng ký học phần</Button>}
+          {admin && (
+            <>
+              <Button variant="outlined" size="small" startIcon={<ArrowUpTrayIcon />} onClick={() => setImportOpen(true)} sx={{ height: 38, px: 1.5, fontSize: 12, borderRadius: "var(--control-radius, 4px)", textTransform: "none", fontWeight: 600, whiteSpace: "nowrap" }}>Import Excel</Button>
+              <Button variant="contained" size="small" startIcon={<PlusIcon />} onClick={create} sx={{ height: 38, px: 1.75, bgcolor: "var(--primary, #00658A)", fontSize: 12, borderRadius: "var(--control-radius, 4px)", boxShadow: "none", textTransform: "none", fontWeight: 700, whiteSpace: "nowrap", "&:hover": { bgcolor: "var(--primary-dark, #004D6B)", boxShadow: "none" } }}>Đăng ký học phần</Button>
+            </>
+          )}
           <InlineReportExport height={38} />
         </Stack>
       </Stack>
@@ -237,8 +243,8 @@ export default function BridgeCourse() {
                 <TableCell><Chip size="small" variant="outlined" label={(RESULTS[r.result] || RESULTS.pending)[0]} color={(RESULTS[r.result] || RESULTS.pending)[1]} sx={{ borderRadius: "4px" }} /></TableCell>
                 {admin && (
                   <TableCell align="center">
-                    <IconButton size="small" color="primary" onClick={() => edit(r)}><PencilSquareIcon fontSize="small" /></IconButton>
-                    <IconButton size="small" color="error" onClick={() => setDeleting(r)}><TrashIcon fontSize="small" /></IconButton>
+                    <IconButton aria-label="Sửa học phần bổ sung" title="Sửa" size="small" color="primary" onClick={() => edit(r)}><PencilSquareIcon fontSize="small" /></IconButton>
+                    <IconButton aria-label="Xóa học phần bổ sung" title="Xóa" size="small" color="error" onClick={() => setDeleting(r)}><TrashIcon fontSize="small" /></IconButton>
                   </TableCell>
                 )}
               </TableRow>
@@ -272,7 +278,7 @@ export default function BridgeCourse() {
       actions={
         <>
           <Button onClick={() => setOpen(false)} color="inherit" sx={{ minHeight: 36, px: 2, py: 0.75, border: "1px solid #c5d1db", borderRadius: "4px", color: "#435b72", fontSize: "12.5px", fontWeight: 600 }}>Hủy</Button>
-          <Button variant="contained" disabled={saving} onClick={save} sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#0788B8", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}>
+          <Button variant="contained" disabled={saving} onClick={save} sx={{ minHeight: 36, px: 2, py: 0.75, borderRadius: "4px", bgcolor: "#00658A", boxShadow: "none", fontSize: "12.5px", fontWeight: 700, "&:hover": { bgcolor: "#056A8F", boxShadow: "none" } }}>
             {saving ? <CircularProgress size={20} sx={{ color: "#fff" }} /> : "Lưu"}
           </Button>
         </>
@@ -381,6 +387,14 @@ export default function BridgeCourse() {
         </Box>
       </Stack>
     </AppDialog>
+
+    <BridgeCourseImportDialog
+      open={importOpen}
+      onClose={() => setImportOpen(false)}
+      year={year}
+      subjects={subjects}
+      onImported={load}
+    />
 
     <ConfirmDialog
       open={Boolean(deleting)}

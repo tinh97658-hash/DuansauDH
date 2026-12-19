@@ -11,7 +11,7 @@ import { AppearanceSettingsProvider } from "./context/AppearanceSettings";
 
 const PageLoader = () => (
   <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh" }}>
-    <CircularProgress size={32} sx={{ color: "#0788B8" }} />
+    <CircularProgress size={32} sx={{ color: "var(--primary, #00658A)" }} />
   </Box>
 );
 

@@ -84,7 +84,7 @@ function StudyLeaveList() {
     return () => { cancelled = true; };
   }, [status, debouncedSearch, page, revision]);
   return <>
-    <Paper variant="outlined" sx={{ p: 1.5, mb: 1.5, bgcolor: '#FFF', borderColor: '#C6D5E1', borderRadius: '10px', boxShadow: '0 2px 6px rgba(18, 59, 98, 0.07)' }}>
+    <Paper variant="outlined" sx={{ p: 1.5, mb: 1.5, bgcolor: '#FFF', borderColor: '#C6D5E1', borderRadius: '4px', boxShadow: 'none' }}>
       <Stack className="app-filter-toolbar" direction="row" gap={1.5} alignItems="flex-end">
       <FilterSearchField label="Tìm kiếm" inputLabel="Tìm mã hoặc tên học viên" placeholder="Tìm mã hoặc tên học viên..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} sx={{ flex: '2 1 260px', minWidth: 200 }} />
       <FilterSelectField label="Trạng thái bảo lưu" value={status} onChange={e => { setStatus(e.target.value); setPage(0); }} sx={{ flex: '1 1 200px', minWidth: 165 }}>

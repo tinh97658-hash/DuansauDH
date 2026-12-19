@@ -1,50 +1,50 @@
 /* Shared dialog appearance, including dialogs mounted in MUI portals. */
 @media screen {
   .app-popup {
-    --popup-title-bg: #ffffff;
-    --popup-title-text: #123b63;
-    --popup-text: #172b3a;
-    --popup-label: #4b5e68;
-    --popup-muted: #607486;
-    --popup-border: #cbd3da;
+    --popup-title-bg: var(--surface-bg, #FFFFFF);
+    --popup-title-text: var(--secondary, #173E75);
+    --popup-text: var(--text-primary, #102333);
+    --popup-label: var(--text-secondary, #354959);
+    --popup-muted: var(--text-muted, #526576);
+    --popup-border: var(--border-light, #CBD5E1);
     font-family: var(--app-font-family);
     font-size: 15px;
     line-height: 1.5;
   }
 
   body .app-popup .MuiBackdrop-root {
-    background-color: rgba(35, 58, 82, 0.45);
+    background-color: rgba(16, 35, 51, 0.45);
     backdrop-filter: blur(1px);
   }
 
   body .app-popup .MuiDialog-paper {
-    border: 1px solid #b8c7d6;
-    border-radius: 6px;
-    background: #fff;
+    border: 1px solid var(--table-border-color, #94A6B8);
+    border-radius: var(--control-radius, 4px);
+    background: var(--surface-bg, #FFFFFF);
     color: var(--popup-text);
     font-family: var(--app-font-family);
     font-size: 15px;
     line-height: 1.5;
-    box-shadow: 0 16px 40px rgba(15, 39, 75, 0.22), 0 2px 6px rgba(15, 39, 75, 0.08);
+    box-shadow: 0 16px 40px rgba(16, 35, 51, 0.18), 0 2px 6px rgba(16, 35, 51, 0.08);
   }
 
   body .app-popup :is(.MuiDialogTitle-root, .v20-dialog-head, .sl-editor-hero, .sl-offering-hero) {
     flex-shrink: 0;
-    padding: 18px 24px;
-    border-bottom: 1px solid #e2e8f0;
-    background: var(--popup-title-bg, #ffffff);
-    color: var(--popup-title-text, #123b63);
-    font-size: 20px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-light, #CBD5E1);
+    background: var(--popup-title-bg, #FFFFFF);
+    color: var(--popup-title-text, #173E75);
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.4;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
   }
 
   body .app-popup :is(.MuiDialogTitle-root > span, .v20-dialog-head h2, .sl-editor-hero h2, .sl-offering-hero h2) {
     margin: 0;
-    color: var(--popup-title-text, #123b63);
+    color: var(--popup-title-text, #173E75);
     font-family: inherit;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.4;
     text-transform: uppercase;
@@ -238,8 +238,8 @@
   }
 
   body .app-popup :is(input, select, textarea):focus-visible {
-    outline: none;
-    box-shadow: none;
+    outline: 2px solid var(--focus-ring, #00658A);
+    outline-offset: 1px;
     border-color: var(--primary);
   }
 

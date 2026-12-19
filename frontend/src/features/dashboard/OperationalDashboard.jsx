@@ -266,7 +266,7 @@ export default function OperationalDashboard() {
   const setFilter = (key, value) => { const next = new URLSearchParams(params); next.set(key, value); setParams(next); };
   return <div className="operational-dashboard">
     <header className="od-header"><div>
-      <h1><span>Xin chào, </span><strong>{session?.user?.name || 'bạn'}</strong><span aria-hidden="true"> 👋</span></h1><p>Công việc cần quan tâm trong phạm vi của bạn</p></div>
+      <h1><span>Xin chào, </span><strong>{session?.user?.name || 'bạn'}</strong></h1><p>Công việc cần quan tâm trong phạm vi của bạn</p></div>
       <div className="od-filters" role="group" aria-label="Bộ lọc dashboard">
         <label>Hệ đào tạo<DashboardSelect aria-label="Hệ đào tạo" value={program} onChange={event => setFilter('program', event.target.value)}>
           {Object.entries(programs).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</DashboardSelect></label>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Alert, Box, CircularProgress, MenuItem, Paper, TableBody, TableCell,
+  Alert, Box, MenuItem, Paper, Skeleton, TableBody, TableCell,
   TableContainer, TableRow, Tab, Tabs, Tooltip, Typography,
 } from "@mui/material";
 import FeatureLayout from "../../components/FeatureLayout";
@@ -52,8 +52,8 @@ const renderChangedColumns = (columns) => {
 const payloadOf = (log) => (log.operation === "DELETE" ? log.oldData : log.newData);
 
 const filterPaperSx = {
-  p: 1.5, mb: 1.5, bgcolor: "#FFF", borderColor: "#C6D5E1",
-  borderRadius: "10px", boxShadow: "0 2px 6px rgba(18, 59, 98, 0.07)",
+  p: 1.5, mb: 1.5, bgcolor: "var(--surface-bg, #FFFFFF)", borderColor: "var(--border-light, #CBD5E1)",
+  borderRadius: "var(--control-radius, 4px)", boxShadow: "none",
 };
 
 const DateFilter = ({ label, value, onChange }) => (
@@ -61,7 +61,7 @@ const DateFilter = ({ label, value, onChange }) => (
     label={label}
     value={value}
     onChange={onChange}
-    sx={{ width: { xs: "100%", md: 180 } }}
+    sx={{ width: { xs: "100%", sm: 165 } }}
   />
 );
 
@@ -95,8 +95,8 @@ const ManagementLogs = () => {
   return (
     <>
       <Paper variant="outlined" sx={filterPaperSx}>
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <FilterSelectField label="Hành động" value={action} onChange={(event) => { setAction(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", md: 240 } }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
+          <FilterSelectField label="Hành động" value={action} onChange={(event) => { setAction(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", sm: 220 } }}>
             <MenuItem value="">Tất cả hành động</MenuItem>
             {Object.entries(AUDIT_ACTION_LABELS).map(([code, label]) => <MenuItem key={code} value={code}>{label}</MenuItem>)}
           </FilterSelectField>
@@ -111,7 +111,13 @@ const ManagementLogs = () => {
         <ResizableTable columns={managementColumns} storageKey="system-audit-logs-columns" aria-label="Nhật ký thao tác">
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={managementColumns.length} align="center" sx={{ py: 4 }}><CircularProgress size={28} /></TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`} aria-busy="true">
+                  {managementColumns.map((col) => (
+                    <TableCell key={col.key}><Skeleton variant="text" height={20} width="85%" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : logs.length === 0 ? (
               <TableRow><TableCell colSpan={managementColumns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Không có bản ghi phù hợp.</TableCell></TableRow>
             ) : logs.map((log) => (
@@ -132,7 +138,6 @@ const ManagementLogs = () => {
         pageSizeOptions={[25, 50, 100]}
         onPageChange={setPage}
         onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} />
-      <Typography sx={{ fontSize: 12, color: "#607486", mt: 1 }}>Tổng {total} bản ghi.</Typography>
     </>
   );
 };
@@ -175,12 +180,12 @@ const DataChangeLogs = () => {
   return (
     <>
       <Paper variant="outlined" sx={filterPaperSx}>
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <FilterSelectField label="Bảng dữ liệu" value={table} onChange={(event) => { setTable(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", md: 240 } }}>
+        <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1.5, alignItems: "flex-end", flexWrap: "wrap" }}>
+          <FilterSelectField label="Bảng dữ liệu" value={table} onChange={(event) => { setTable(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", sm: 210 } }}>
             <MenuItem value="">Tất cả bảng</MenuItem>
             {tables.map((name) => <MenuItem key={name} value={name}>{tableLabel(name)}</MenuItem>)}
           </FilterSelectField>
-          <FilterSelectField label="Hành động" value={operation} onChange={(event) => { setOperation(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", md: 180 } }}>
+          <FilterSelectField label="Hành động" value={operation} onChange={(event) => { setOperation(event.target.value); setPage(0); }} sx={{ width: { xs: "100%", sm: 155 } }}>
             <MenuItem value="">Tất cả hành động</MenuItem>
             <MenuItem value="INSERT">Thêm mới</MenuItem>
             <MenuItem value="UPDATE">Cập nhật</MenuItem>
@@ -197,7 +202,13 @@ const DataChangeLogs = () => {
         <ResizableTable columns={changeColumns} storageKey="system-change-logs-columns" aria-label="Nhật ký thay đổi dữ liệu">
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={changeColumns.length} align="center" sx={{ py: 4 }}><CircularProgress size={28} /></TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`} aria-busy="true">
+                  {changeColumns.map((col) => (
+                    <TableCell key={col.key}><Skeleton variant="text" height={20} width="85%" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : logs.length === 0 ? (
               <TableRow><TableCell colSpan={changeColumns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Không có bản ghi phù hợp.</TableCell></TableRow>
             ) : logs.map((log) => (
@@ -219,7 +230,6 @@ const DataChangeLogs = () => {
         pageSizeOptions={[25, 50, 100]}
         onPageChange={setPage}
         onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} />
-      <Typography sx={{ fontSize: 12, color: "#607486", mt: 1 }}>Tổng {total} bản ghi.</Typography>
     </>
   );
 };

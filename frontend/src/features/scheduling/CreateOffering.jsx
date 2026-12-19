@@ -266,7 +266,7 @@ export default function CreateOffering({ user }) {
         {majorId && !groups.loading && !groups.error && !years.length && <Notice>Chưa có nhóm cho chuyên ngành này. <Link to="/masters/create-class-groups">Tạo nhóm học viên</Link></Notice>}
       </div>
       <div className="sl-worklist">
-        <div className="sl-create-subject-title"><div className="v20-scope-step"><b>4</b>HỌC PHẦN CÒN CẦN TỔ CHỨC</div><span>{candidates.loading && majorId && year ? "…" : filteredSubjects.length}</span></div>
+        <div className="sl-create-subject-title"><div className="v20-scope-step"><b>5</b>HỌC PHẦN CÒN CẦN TỔ CHỨC</div><span>{candidates.loading && majorId && year ? "…" : filteredSubjects.length}</span></div>
         <div className="sl-create-subject-search"><span><MagnifyingGlassIcon fontSize="inherit" /></span><input aria-label="Tìm học phần" placeholder="Tìm học phần..." value={query} onChange={(event) => setQuery(event.target.value)} /></div>
         {candidates.loading && majorId && year ? <Notice>Đang tải học phần...</Notice> : candidates.error ? <Notice error={candidates.error} /> : majorId && year ? <div className="sl-create-subject-list">{filteredSubjects.map((item) => {
           // Liên ngành chỉ là quyền ghép nhóm; nhãn "Môn chung" dành cho khối kiến thức chung (KC).
