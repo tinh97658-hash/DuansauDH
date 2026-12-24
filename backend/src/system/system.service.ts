@@ -231,6 +231,66 @@ export class SystemService {
     }
     return this.wards.create(payload as any);
   }
+  async bulkImportWards(items: CreateCatalogDto[]) {
+    const [existingWards, cities, districts] = await Promise.all([
+      this.wards.findAll({ attributes: ["code"], raw: true }),
+      this.cities.findAll({ attributes: ["id"], raw: true }),
+      this.districts.findAll({ attributes: ["id", "cityId"], raw: true }),
+    ]);
+
+    const seenCodes = new Set(existingWards.map((w: any) => String(w.code || "").trim().toUpperCase()));
+    const validCityIds = new Set(cities.map((c: any) => String(c.id)));
+    const districtCityMap = new Map<string, string | null>(
+      districts.map((d: any) => [String(d.id), d.cityId ? String(d.cityId) : null]),
+    );
+
+    const toInsert: Array<{ rowIndex: number; payload: Record<string, any> }> = [];
+    const errors: Array<{ index: number; code: string; message: string }> = [];
+
+    for (let index = 0; index < items.length; index += 1) {
+      const dto = items[index];
+      const code = String(dto.code || "").trim().toUpperCase();
+      if (!code) {
+        errors.push({ index, code: "", message: "Vui lòng nhập mã phường xã." });
+        continue;
+      }
+      if (seenCodes.has(code)) {
+        errors.push({ index, code, message: `Mã "${code}" đã tồn tại.` });
+        continue;
+      }
+
+      const payload: Record<string, any> = {
+        ...this.pick(dto, ["code", "name", "cityId", "districtId", "sortOrder", "active"]),
+        code,
+      };
+
+      if (payload.cityId && !validCityIds.has(String(payload.cityId))) {
+        errors.push({ index, code, message: "Tỉnh / Thành phố không tồn tại." });
+        continue;
+      }
+      if (payload.districtId) {
+        if (!districtCityMap.has(String(payload.districtId))) {
+          errors.push({ index, code, message: "Quận huyện không tồn tại." });
+          continue;
+        }
+        const inheritedCityId = districtCityMap.get(String(payload.districtId));
+        if (!payload.cityId && inheritedCityId) payload.cityId = inheritedCityId;
+      }
+      if (!payload.cityId && !payload.districtId) {
+        errors.push({ index, code, message: "Vui lòng chọn Tỉnh / Thành phố." });
+        continue;
+      }
+
+      seenCodes.add(code);
+      toInsert.push({ rowIndex: index, payload });
+    }
+
+    if (toInsert.length > 0) {
+      await this.wards.bulkCreate(toInsert.map((entry) => entry.payload) as any);
+    }
+
+    return { created: toInsert.length, errors };
+  }
   async updateWard(id: string, dto: UpdateCatalogDto) {
     const row = await this.findOr404(this.wards, id, "Phường xã");
     if (dto.code && dto.code !== row.code) await this.ensureCodeUnique(this.wards, dto.code, id);

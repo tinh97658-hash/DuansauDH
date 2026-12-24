@@ -8,6 +8,7 @@ const Wards = () => (
     group="Danh mục chung"
     desc="Danh mục phường, xã theo đơn vị hành chính 2 cấp (trực thuộc Tỉnh / Thành phố)."
     endpoint="/system/wards"
+    bulkImportEndpoint="/system/wards/bulk-import"
     itemName="phường xã"
     codeLabel="Mã phường xã"
     nameLabel="Tên phường xã"

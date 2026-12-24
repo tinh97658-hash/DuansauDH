@@ -23,6 +23,8 @@ export default function CatalogImportDialog({
   title,
   itemName,
   apiBase,
+  bulkImportEndpoint = null,
+  bulkImportBatchSize = 300,
   showCode = true,
   codeLabel = "Mã",
   nameLabel = "Tên",
@@ -42,6 +44,7 @@ export default function CatalogImportDialog({
   const [fileName, setFileName] = useState("");
   const [parsing, setParsing] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState(null);
   const [exportingErrors, setExportingErrors] = useState(false);
   const [error, setError] = useState("");
   const [parsed, setParsed] = useState(null);
@@ -59,6 +62,7 @@ export default function CatalogImportDialog({
   const reset = () => {
     setStep(0);
     setFileName("");
+    setImportProgress(null);
     setError("");
     setParsed(null);
   };
@@ -137,26 +141,70 @@ export default function CatalogImportDialog({
     if (step !== 2 || !parsed?.validRows?.length || importing) return;
     setImporting(true);
     setError("");
+    const totalRows = parsed.validRows.length;
+    setImportProgress({ done: 0, total: totalRows });
     let successCount = 0;
     const serverErrors = [];
 
-    for (const row of parsed.validRows) {
-      try {
-        await axios.post(`${API_BASE_URL}${apiBase}`, row.payload, { withCredentials: true });
-        successCount += 1;
-      } catch (err) {
-        const msg = err?.response?.data?.message || err?.message || `Không thể lưu ${itemName}.`;
-        serverErrors.push({
-          rowNumber: row.rowNumber,
-          code: row.code,
-          name: row.name,
-          messages: [Array.isArray(msg) ? msg.join("; ") : String(msg)],
-          rawValues: row.rawValues,
-        });
+    if (bulkImportEndpoint) {
+      const batchSize = Math.max(1, Math.min(500, Number(bulkImportBatchSize) || 300));
+      for (let offset = 0; offset < totalRows; offset += batchSize) {
+        const chunk = parsed.validRows.slice(offset, offset + batchSize);
+        try {
+          const { data } = await axios.post(
+            `${API_BASE_URL}${bulkImportEndpoint}`,
+            { items: chunk.map((row) => row.payload) },
+            { withCredentials: true },
+          );
+          successCount += Number(data?.created || 0);
+          for (const errItem of data?.errors || []) {
+            const failedRow = chunk[errItem.index];
+            if (!failedRow) continue;
+            serverErrors.push({
+              rowNumber: failedRow.rowNumber,
+              code: failedRow.code,
+              name: failedRow.name,
+              messages: [String(errItem.message || `Không thể lưu ${itemName}.`)],
+              rawValues: failedRow.rawValues,
+            });
+          }
+        } catch (err) {
+          const msg = err?.response?.data?.message || err?.message || `Không thể lưu ${itemName}.`;
+          const text = Array.isArray(msg) ? msg.join("; ") : String(msg);
+          for (const row of chunk) {
+            serverErrors.push({
+              rowNumber: row.rowNumber,
+              code: row.code,
+              name: row.name,
+              messages: [text],
+              rawValues: row.rawValues,
+            });
+          }
+        }
+        setImportProgress({ done: Math.min(offset + chunk.length, totalRows), total: totalRows });
+      }
+    } else {
+      for (let idx = 0; idx < totalRows; idx += 1) {
+        const row = parsed.validRows[idx];
+        try {
+          await axios.post(`${API_BASE_URL}${apiBase}`, row.payload, { withCredentials: true });
+          successCount += 1;
+        } catch (err) {
+          const msg = err?.response?.data?.message || err?.message || `Không thể lưu ${itemName}.`;
+          serverErrors.push({
+            rowNumber: row.rowNumber,
+            code: row.code,
+            name: row.name,
+            messages: [Array.isArray(msg) ? msg.join("; ") : String(msg)],
+            rawValues: row.rawValues,
+          });
+        }
+        setImportProgress({ done: idx + 1, total: totalRows });
       }
     }
 
     setImporting(false);
+    setImportProgress(null);
     if (successCount > 0) await onImported?.();
 
     if (serverErrors.length > 0) {
@@ -198,7 +246,15 @@ export default function CatalogImportDialog({
       onExportErrors={handleExportErrors}
       exportingErrors={exportingErrors}
       onConfirm={handleConfirmImport}
-      confirmText={importing ? "Đang import..." : validCount > 0 ? `Xác nhận import (${validCount} dòng)` : "Xác nhận import"}
+      confirmText={
+        importing
+          ? importProgress
+            ? `Đang import (${importProgress.done}/${importProgress.total})...`
+            : "Đang import..."
+          : validCount > 0
+            ? `Xác nhận import (${validCount} dòng)`
+            : "Xác nhận import"
+      }
       busy={parsing}
       saving={importing}
     >

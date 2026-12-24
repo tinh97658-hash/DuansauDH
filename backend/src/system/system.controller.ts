@@ -4,7 +4,7 @@ import { AuthenticatedGuard } from "../common/authenticated.guard.js";
 import { CurrentUser } from "../common/auth-user.js";
 import { RequirePermissions } from "../common/permissions.decorator.js";
 import { PermissionsGuard } from "../common/permissions.guard.js";
-import { CreateCatalogDto, CreateRoomDto, UpdateCatalogDto, UpdateRoomDto } from "./dto/catalog.dto.js";
+import { BulkImportWardsDto, CreateCatalogDto, CreateRoomDto, UpdateCatalogDto, UpdateRoomDto } from "./dto/catalog.dto.js";
 import { SystemService } from "./system.service.js";
 import { TrainingYearDto, UpdateTrainingYearDto } from "./dto/training-year.dto.js";
 
@@ -48,6 +48,7 @@ export class SystemController {
 
   // ===== Phường xã =====
   @Get("wards") wards() { return this.system.listWards(); }
+  @Post("wards/bulk-import") @RequirePermissions("catalog.manage") bulkImportWards(@Body() dto: BulkImportWardsDto) { return this.system.bulkImportWards(dto.items); }
   @Post("wards") @RequirePermissions("catalog.manage") createWard(@Body() dto: CreateCatalogDto) { return this.system.createWard(dto); }
   @Put("wards/:id") @RequirePermissions("catalog.manage") updateWard(@Param("id") id: string, @Body() dto: UpdateCatalogDto) { return this.system.updateWard(id, dto); }
   @Delete("wards/:id") @RequirePermissions("catalog.manage") removeWard(@Param("id") id: string) { return this.system.removeWard(id); }
