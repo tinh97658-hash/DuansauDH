@@ -1,6 +1,7 @@
 import { usePermissions } from "../../features/accounts/usePermissions";
 import DateField from "../../components/DateField";
 import useTrainingYears from "../../hooks/useTrainingYears";
+import useActiveCities from "../../hooks/useActiveCities";
 import { formatDate } from "../../utils/dateFormat";
 import IntakeRoundSelect, { matchesIntakeRound } from "../../components/IntakeRoundSelect";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -92,21 +93,6 @@ const DOCUMENT_ITEMS = [
   { key: "docPhoto", label: "Ảnh hồ sơ" },
   { key: "docSupplement", label: "Học bổ sung" },
   { key: "docTranscript", label: "Bảng điểm" },
-];
-
-const CITIES = [
-  "Thành phố Hải Phòng",
-  "Thành phố Hà Nội",
-  "Thành phố Hồ Chí Minh",
-  "Thành phố Đà Nẵng",
-  "Tỉnh Quảng Ninh",
-  "Tỉnh Hải Dương",
-  "Tỉnh Thái Bình",
-  "Tỉnh Nam Định",
-  "Tỉnh Hưng Yên",
-  "Tỉnh Bắc Ninh",
-  "Tỉnh Ninh Bình",
-  "Khác",
 ];
 
 const DEGREE_TYPES = [
@@ -265,6 +251,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [formData, setFormData] = useState(createEmptyForm(String(currentYear)));
+  const cityOptions = useActiveCities(formData.city);
   const [fieldTouched, setFieldTouched] = useState({});
   const lastNameError = nameInputError(formData.lastName, "Họ đệm");
   const firstNameError = nameInputError(formData.firstName, "Tên");
@@ -1569,9 +1556,9 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                       </Select>
                     </Box>
                     <Box>
-                      <Typography variant="caption" sx={{ color: "#607486", fontSize: 10.5 }}>Thành phố</Typography>
+                      <Typography variant="caption" sx={{ color: "#607486", fontSize: 10.5 }}>Tỉnh / Thành phố</Typography>
                       <Select size="small" value={formData.city} onChange={(e) => setFormData((p) => ({ ...p, city: e.target.value }))} fullWidth sx={{ height: 28, fontSize: 11, bgcolor: "#fff" }}>
-                        {CITIES.map((c) => (<MenuItem key={c} value={c} sx={{ fontSize: 11 }}>{c}</MenuItem>))}
+                        {cityOptions.map((c) => (<MenuItem key={c} value={c} sx={{ fontSize: 11 }}>{c}</MenuItem>))}
                       </Select>
                     </Box>
                     <Box>

@@ -1,4 +1,5 @@
 import { usePermissions } from "../../features/accounts/usePermissions";
+import useActiveCities from "../../hooks/useActiveCities";
 import { formatDateTime } from "../../utils/dateFormat";
 import DateField from "../../components/DateField";
 import AdmissionEvaluationPanel from "../../features/admission/AdmissionEvaluationPanel";
@@ -116,21 +117,6 @@ const RECEIPT_TYPES = [
   "Online",
 ];
 
-
-const CITIES = [
-  "Thành phố Hải Phòng",
-  "Thành phố Hà Nội",
-  "Thành phố Hồ Chí Minh",
-  "Thành phố Đà Nẵng",
-  "Tỉnh Quảng Ninh",
-  "Tỉnh Hải Dương",
-  "Tỉnh Thái Bình",
-  "Tỉnh Nam Định",
-  "Tỉnh Hưng Yên",
-  "Tỉnh Bắc Ninh",
-  "Tỉnh Ninh Bình",
-  "Khác",
-];
 
 const DEGREE_TYPES = [
   "Chính quy",
@@ -312,6 +298,7 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
     setSearchParams(params, { replace: true });
   };
   const [formData, setFormData] = useState(null);
+  const cityOptions = useActiveCities(formData?.city);
   const [initialData, setInitialData] = useState(null);
   const [majors, setMajors] = useState([]);
   const [disciplineId, setDisciplineId] = useState("");
@@ -1303,18 +1290,18 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                   <Select
                     size="small"
                     fullWidth
-                    value={formData.city || "Thành phố Hải Phòng"}
+                    value={formData.city || "Hải Phòng"}
                     onChange={(e) => setFormData((p) => ({ ...p, city: e.target.value }))}
                     sx={selectSx}
                   >
-                    {CITIES.map((c) => (
+                    {cityOptions.map((c) => (
                       <MenuItem key={c} value={c}>{c}</MenuItem>
                     ))}
                   </Select>
                 </Box>
 
                 <Box>
-                  <Typography sx={fieldLabelSx}>Địa chỉ / Quận / Huyện</Typography>
+                  <Typography sx={fieldLabelSx}>Địa chỉ / Phường / Xã</Typography>
                   <TextField
                     size="small"
                     fullWidth
