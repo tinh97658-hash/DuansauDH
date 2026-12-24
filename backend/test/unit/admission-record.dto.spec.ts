@@ -7,7 +7,7 @@ const validRecord = {
   fullName: "Test student",
   majorId: "123e4567-e89b-42d3-a456-426614174000",
   phone: "0912345678",
-  idCard: "0310900012345",
+  idCard: "031090001234",
 };
 
 describe.each([CreateAdmissionRecordDto, UpdateAdmissionRecordDto])("%p contact validation", (Dto) => {
@@ -21,19 +21,19 @@ describe.each([CreateAdmissionRecordDto, UpdateAdmissionRecordDto])("%p contact 
     const errors = await validate(plainToInstance(Dto, { ...validRecord, code: 'X'.repeat(51) }));
     expect(errors.some(error => error.property === 'code')).toBe(true);
   });
-  it("accepts exact digit counts and preserves leading zeros", async () => {
+  it("accepts 12-digit CCCD, 9-digit CMND, passports, and flexible phone numbers while preserving leading zeros", async () => {
     const dto = plainToInstance(Dto, validRecord);
     expect(await validate(dto)).toHaveLength(0);
     expect(dto.phone).toBe(validRecord.phone);
     expect(dto.idCard).toBe(validRecord.idCard);
+    expect(await validate(plainToInstance(Dto, { ...validRecord, idCard: "031234567", phone: "01234567890" }))).toHaveLength(0);
+    expect(await validate(plainToInstance(Dto, { ...validRecord, idCard: "C12345678", phone: "+84 912 345 678" }))).toHaveLength(0);
   });
 
   it.each([
-    ["phone", "091234567"], ["phone", "09123456789"],
-    ["phone", "091234567a"], ["phone", 9123456789],
-    ["idCard", "031090001234"], ["idCard", "03109000123456"],
-    ["idCard", "031090001234a"], ["idCard", 3109000123456],
-  ])("rejects %s = %p", async (field, value) => {
+    ["phone", "0".repeat(31)],
+    ["idCard", "0".repeat(51)],
+  ])("rejects overly long %s", async (field, value) => {
     const errors = await validate(plainToInstance(Dto, { ...validRecord, [field]: value }));
     expect(errors.some((error) => error.property === field)).toBe(true);
   });

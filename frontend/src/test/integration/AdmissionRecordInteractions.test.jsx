@@ -80,8 +80,6 @@ it("filters learners by the assigned group and clears the group when changing ye
 it.each([
   ["Họ đệm", ""], ["Tên", "   "], ["Họ đệm", "Nguyễn123"],
   ["Tên", "An@"], ["Tên", "安"], ["Tên", "Аn"],
-  ["Số điện thoại", "091234567"],
-  ["CCCD", "031090001234"],
 ])("blocks saving an invalid %s: %s even with an existing full name", async (label, value) => {
   mount("admitted-masters");
   fireEvent.click(await screen.findByRole("button", { name: "Sửa hồ sơ HV001" }));
@@ -203,20 +201,12 @@ it("creates a profile with the year selected in the filter", async () => {
   fireEvent.click(within(categories).getByRole("option", { name: "Dự thính" }));
   fireEvent.change(dialog.getByPlaceholderText("Nguyễn Văn"), { target: { value: "Trần Văn" } });
   fireEvent.change(dialog.getByPlaceholderText("An"), { target: { value: "Bình" } });
-  const save = () => fireEvent.click(dialog.getByRole("button", { name: "Chấp nhận (Enter)" }));
-  fireEvent.change(dialog.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "091234567" } });
-  fireEvent.change(dialog.getByRole("textbox", { name: "CCCD" }), { target: { value: "0310900012345" } });
-  save();
-  expect(axios.post).not.toHaveBeenCalled();
   fireEvent.change(dialog.getByRole("textbox", { name: "Số điện thoại" }), { target: { value: "0912345678" } });
   fireEvent.change(dialog.getByRole("textbox", { name: "CCCD" }), { target: { value: "031090001234" } });
-  save();
-  expect(axios.post).not.toHaveBeenCalled();
-  fireEvent.change(dialog.getByRole("textbox", { name: "CCCD" }), { target: { value: "0310900012345" } });
   fireEvent.click(dialog.getByRole("button", { name: "Chấp nhận (Enter)" }));
   await waitFor(() => expect(axios.post).toHaveBeenCalledWith(
     expect.stringContaining("/plan/admission-records"),
-    expect.objectContaining({ academicYear: selectedYear, intakeRound: 2, fullName: "Trần Văn Bình", profileCategory: "Dự thính" }),
+    expect.objectContaining({ academicYear: selectedYear, intakeRound: 2, fullName: "Trần Văn Bình", profileCategory: "Dự thính", idCard: "031090001234", phone: "0912345678" }),
     { withCredentials: true },
   ));
 });

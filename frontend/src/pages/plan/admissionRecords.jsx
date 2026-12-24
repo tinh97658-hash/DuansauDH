@@ -268,8 +268,8 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
   const [fieldTouched, setFieldTouched] = useState({});
   const lastNameError = nameInputError(formData.lastName, "Họ đệm");
   const firstNameError = nameInputError(formData.firstName, "Tên");
-  const phoneError = !formData.phone || /^[0-9]{10}$/.test(formData.phone) ? "" : "Số điện thoại nếu nhập phải gồm đúng 10 chữ số";
-  const idCardError = !formData.idCard || /^[0-9]{13}$/.test(formData.idCard) ? "" : "CCCD nếu nhập phải gồm đúng 13 chữ số";
+  const phoneError = "";
+  const idCardError = "";
   const [formDisciplineId, setFormDisciplineId] = useState("");
 
   const selectableMajors = useMemo(
@@ -1233,8 +1233,8 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                     <TextField
                       size="small"
                       value={formData.idCard}
-                      onChange={(e) => setFormData((p) => ({ ...p, idCard: e.target.value.replace(/[^0-9]/g, "").slice(0, 13) }))}
-                      inputProps={{ inputMode: "numeric", maxLength: 13, pattern: "[0-9]{13}", "aria-label": "CCCD" }}
+                      onChange={(e) => setFormData((p) => ({ ...p, idCard: e.target.value.slice(0, 50) }))}
+                      inputProps={{ maxLength: 50, "aria-label": "CCCD" }}
                       onBlur={() => setFieldTouched((prev) => ({ ...prev, idCard: true }))}
                       error={Boolean(fieldTouched.idCard && idCardError)}
                       helperText={fieldTouched.idCard && idCardError}
@@ -1262,8 +1262,8 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                   <TextField
                     size="small"
                     value={formData.phone}
-                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9]/g, "").slice(0, 10) }))}
-                    inputProps={{ inputMode: "numeric", maxLength: 10, pattern: "[0-9]{10}", "aria-label": "Số điện thoại" }}
+                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value.slice(0, 30) }))}
+                    inputProps={{ maxLength: 30, "aria-label": "Số điện thoại" }}
                     onBlur={() => setFieldTouched((prev) => ({ ...prev, phone: true }))}
                     error={Boolean(fieldTouched.phone && phoneError)}
                     helperText={fieldTouched.phone && phoneError}

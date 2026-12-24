@@ -153,10 +153,10 @@ export class CreateAdmissionRecordDto {
   @IsOptional() @IsString() firstName?: string;
   @IsString() @Transform(trim) fullName!: string;
   @IsOptional() @IsString() dob?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{13})?$/, { message: "CCCD nếu nhập phải gồm đúng 13 chữ số" }) idCard?: string;
+  @IsOptional() @IsString() @MaxLength(50) @Transform(trim) idCard?: string;
   @IsOptional() @IsString() gender?: string;
   @IsOptional() @IsString() email?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{10})?$/, { message: "Số điện thoại nếu nhập phải gồm đúng 10 chữ số" }) phone?: string;
+  @IsOptional() @IsString() @MaxLength(30) @Transform(trim) phone?: string;
   @IsOptional() @IsString() pob?: string;
   @IsOptional() @IsString() receiptType?: string;
   @IsOptional() @IsString() profileCategory?: string;
@@ -208,10 +208,10 @@ export class BulkImportAdmissionRecordRowDto {
   @IsOptional() @IsString() firstName?: string;
   @IsString() @Transform(trim) fullName!: string;
   @IsOptional() @IsString() dob?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{9,13})?$/, { message: "CMND/CCCD nếu nhập phải gồm từ 9 đến 13 chữ số" }) idCard?: string;
+  @IsOptional() @IsString() @MaxLength(50) @Transform(trim) idCard?: string;
   @IsOptional() @IsString() gender?: string;
   @IsOptional() @IsString() email?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{10,11})?$/, { message: "Số điện thoại nếu nhập phải gồm 10 hoặc 11 chữ số" }) phone?: string;
+  @IsOptional() @IsString() @MaxLength(30) @Transform(trim) phone?: string;
   @IsOptional() @IsString() pob?: string;
   @IsOptional() @IsString() receiptType?: string;
   @IsOptional() @IsString() profileCategory?: string;
@@ -268,10 +268,10 @@ export class UpdateAdmissionRecordDto {
   @IsOptional() @IsString() firstName?: string;
   @IsOptional() @IsString() @Transform(trim) fullName?: string;
   @IsOptional() @IsString() dob?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{13})?$/, { message: "CCCD nếu nhập phải gồm đúng 13 chữ số" }) idCard?: string;
+  @IsOptional() @IsString() @MaxLength(50) @Transform(trim) idCard?: string;
   @IsOptional() @IsString() gender?: string;
   @IsOptional() @IsString() email?: string;
-  @IsOptional() @IsString() @Matches(/^(?:[0-9]{10})?$/, { message: "Số điện thoại nếu nhập phải gồm đúng 10 chữ số" }) phone?: string;
+  @IsOptional() @IsString() @MaxLength(30) @Transform(trim) phone?: string;
   @IsOptional() @IsString() pob?: string;
   @IsOptional() @IsString() receiptType?: string;
   @IsOptional() @IsString() profileCategory?: string;

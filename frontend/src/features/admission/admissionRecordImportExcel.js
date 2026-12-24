@@ -416,13 +416,13 @@ export async function parseAdmissionImportExcel(buffer, { majors = [], profileTy
     }
 
     const idCard = normalizeIdCard(rawValues.idCard);
-    if (idCard && !/^[0-9]{9,13}$/.test(idCard)) {
-      rowErrors.push(`CMND/CCCD "${idCard}" phải gồm 9–13 chữ số`);
+    if (idCard && idCard.length > 50) {
+      rowErrors.push("CMND/CCCD không được vượt quá 50 ký tự");
     }
 
     const phone = normalizePhone(rawValues.phone);
-    if (phone && !/^[0-9]{10,11}$/.test(phone)) {
-      rowErrors.push(`Số điện thoại "${phone}" phải gồm 10–11 chữ số`);
+    if (phone && phone.length > 30) {
+      rowErrors.push("Số điện thoại không được vượt quá 30 ký tự");
     }
 
     const studyStatus = normalizeStudyStatus(rawValues.studyStatus);

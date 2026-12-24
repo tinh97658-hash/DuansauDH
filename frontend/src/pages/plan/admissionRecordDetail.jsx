@@ -535,14 +535,6 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
       toast.error("Vui lòng nhập họ và tên học viên");
       return;
     }
-    if (formData.phone && !/^[0-9]{10}$/.test(formData.phone)) {
-      toast.error("Số điện thoại nếu nhập phải gồm đúng 10 chữ số");
-      return;
-    }
-    if (formData.idCard && !/^[0-9]{13}$/.test(formData.idCard)) {
-      toast.error("CCCD nếu nhập phải gồm đúng 13 chữ số");
-      return;
-    }
 
     const selectedMajor = selectableMajors.find((major) => major.id === formData.majorId);
     if (!selectedMajor) {
@@ -1223,9 +1215,8 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                     size="small"
                     fullWidth
                     value={formData.idCard}
-                    onChange={(e) => setFormData((p) => ({ ...p, idCard: e.target.value.replace(/[^0-9]/g, "").slice(0, 13) }))}
-                    inputProps={{ inputMode: "numeric", maxLength: 13, pattern: "[0-9]{13}", "aria-label": "CCCD" }}
-                    error={Boolean(formData.idCard) && !/^[0-9]{13}$/.test(formData.idCard)}
+                    onChange={(e) => setFormData((p) => ({ ...p, idCard: e.target.value.slice(0, 50) }))}
+                    inputProps={{ maxLength: 50, "aria-label": "CCCD" }}
                     sx={inputSx}
                     placeholder="0312000000000"
                   />
@@ -1249,9 +1240,8 @@ const AdmissionRecordDetail = ({ returnPath: defaultReturnPath = "/plan/admissio
                     size="small"
                     fullWidth
                     value={formData.phone}
-                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value.replace(/[^0-9]/g, "").slice(0, 10) }))}
-                    inputProps={{ inputMode: "numeric", maxLength: 10, pattern: "[0-9]{10}", "aria-label": "Số điện thoại" }}
-                    error={Boolean(formData.phone) && !/^[0-9]{10}$/.test(formData.phone)}
+                    onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value.slice(0, 30) }))}
+                    inputProps={{ maxLength: 30, "aria-label": "Số điện thoại" }}
                     sx={inputSx}
                     placeholder="0912345678"
                   />
