@@ -68,6 +68,7 @@ pnpm-debug.log*
 *.dmp
 *.bak
 /backups/
+/exports/
 /pgsms-full-backup-*/
 /pgsms-full-backup-*.zip
 /frontend-*-results.json

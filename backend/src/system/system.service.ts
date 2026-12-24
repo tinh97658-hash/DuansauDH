@@ -207,7 +207,10 @@ export class SystemService {
   // ===== Phường xã =====
   async listWards() {
     const rows = await this.wards.findAll({
-      include: [{ model: District, as: "district", attributes: ["id", "code", "name"], include: [{ model: City, as: "city", attributes: ["id", "code", "name"] }] }],
+      include: [
+        { model: City, as: "city", attributes: ["id", "code", "name"], required: false },
+        { model: District, as: "district", attributes: ["id", "code", "name"], required: false, include: [{ model: City, as: "city", attributes: ["id", "code", "name"] }] },
+      ],
       order: [["name", "ASC"]],
     });
     return rows.sort((a: any, b: any) => a.name.localeCompare(b.name, "vi", { sensitivity: "base" }));
@@ -215,14 +218,31 @@ export class SystemService {
   async createWard(dto: CreateCatalogDto) {
     if (!dto.code) throw new BadRequestException("Vui lòng nhập mã phường xã.");
     await this.ensureCodeUnique(this.wards, dto.code);
-    await this.requireParent(this.districts, dto.districtId, "Quận huyện");
-    return this.wards.create(this.pick(dto, ["code", "name", "districtId", "sortOrder", "active"]) as any);
+    const payload = this.pick(dto, ["code", "name", "cityId", "districtId", "sortOrder", "active"]);
+    if (dto.cityId) {
+      await this.requireParent(this.cities, dto.cityId, "Tỉnh / Thành phố");
+    }
+    if (dto.districtId) {
+      const district = await this.findOr404(this.districts, dto.districtId, "Quận huyện");
+      if (!payload.cityId && district.cityId) payload.cityId = district.cityId;
+    }
+    if (!payload.cityId && !payload.districtId) {
+      throw new BadRequestException("Vui lòng chọn Tỉnh / Thành phố.");
+    }
+    return this.wards.create(payload as any);
   }
   async updateWard(id: string, dto: UpdateCatalogDto) {
     const row = await this.findOr404(this.wards, id, "Phường xã");
     if (dto.code && dto.code !== row.code) await this.ensureCodeUnique(this.wards, dto.code, id);
-    if (dto.districtId !== undefined && dto.districtId !== null) await this.requireParent(this.districts, dto.districtId, "Quận huyện");
-    await row.update(this.pick(dto, ["code", "name", "districtId", "sortOrder", "active"]) as any);
+    const payload = this.pick(dto, ["code", "name", "cityId", "districtId", "sortOrder", "active"]);
+    if (dto.cityId !== undefined && dto.cityId !== null) {
+      await this.requireParent(this.cities, dto.cityId, "Tỉnh / Thành phố");
+    }
+    if (dto.districtId !== undefined && dto.districtId !== null) {
+      const district = await this.findOr404(this.districts, dto.districtId, "Quận huyện");
+      if (dto.cityId === undefined && !row.cityId && district.cityId) payload.cityId = district.cityId;
+    }
+    await row.update(payload as any);
     return row;
   }
   async removeWard(id: string) { return this.removeSimple(this.wards, id, "Phường xã"); }

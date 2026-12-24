@@ -6,18 +6,18 @@ const Wards = () => (
     editOnDoubleClick
     title="Phường xã"
     group="Danh mục chung"
-    desc="Danh mục phường, xã theo đơn vị hành chính."
+    desc="Danh mục phường, xã theo đơn vị hành chính 2 cấp (trực thuộc Tỉnh / Thành phố)."
     endpoint="/system/wards"
     itemName="phường xã"
     codeLabel="Mã phường xã"
     nameLabel="Tên phường xã"
     sortable={false}
     parent={{
-      field: "districtId",
-      label: "Quận huyện",
-      columnLabel: "Quận huyện",
-      endpoint: "/system/districts",
-      display: (row) => `${row.district?.name || ""}${row.district?.city ? `, ${row.district.city.name}` : ""}`,
+      field: "cityId",
+      label: "Tỉnh / Thành phố",
+      columnLabel: "Tỉnh / Thành phố",
+      endpoint: "/system/cities",
+      display: (row) => row.city?.name || row.district?.city?.name || row.district?.name || "—",
     }}
   />
 );
