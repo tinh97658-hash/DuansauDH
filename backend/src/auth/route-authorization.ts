@@ -27,7 +27,8 @@ export function permissionRoutesForRequest(path:string,method:string){
     return method==='GET'?[]:paths('/plan/training-plan');
   }
   if(/^\/plan\/admission-records\/[^/]+\/study-leaves/.test(path))return paths('/masters/study-leaves');
-  if(/^\/plan\/admission-rounds(?:\/|$)/.test(path))return paths('/masters/admission-scores','/plan/admission-records');
+  if(/^\/plan\/admission-records\/[^/]+\/evaluation(?:\/|$)/.test(path))return paths('/masters/admission-scores');
+  if(/^\/plan\/admission-rounds(?:\/|$)/.test(path))return method==='GET'?paths('/masters/admission-scores','/plan/admission-records'):paths('/masters/admission-scores');
   if(/^\/plan\/(admission-records|major-transfers|subject-recognitions|learning-results)(?:\/|$)/.test(path))
     return paths('/plan/admission-records','/masters/admitted-records','/masters/admission-scores','/masters/study-leaves');
   if(/^\/(?:plan\/)?study-leaves(?:\/|$)/.test(path))return paths('/masters/study-leaves');

@@ -36,4 +36,18 @@ describe('Route-specific read and action permissions',()=>{
     expect(routePermissionAllowed(grants,'/system/cities/id','PUT',['catalog.manage'])).toBe(true);
     expect(routePermissionAllowed(grants,'/system/majors/id','PUT',['catalog.manage'])).toBe(false);
   });
+  it('separates admission record intake from admission scoring and evaluation decisions',()=>{
+    const intake='/plan/admission-records',scores='/masters/admission-scores';
+    const grants=new Set([routeViewCode(intake),routeActionCode(intake,'admission.manage')]);
+    expect(routePermissionAllowed(grants,'/plan/admission-records','POST',['admission.manage'])).toBe(true);
+    expect(routePermissionAllowed(grants,'/plan/admission-rounds','GET',['admission.view'])).toBe(true);
+    expect(routePermissionAllowed(grants,'/plan/admission-rounds','POST',['admission.manage'])).toBe(false);
+    expect(routePermissionAllowed(grants,'/plan/admission-rounds/id/scores','PUT',['admission.manage'])).toBe(false);
+    expect(routePermissionAllowed(grants,'/plan/admission-rounds/id/confirm','POST',['admission.manage'])).toBe(false);
+    expect(routePermissionAllowed(grants,'/plan/admission-records/id/evaluation','PUT',['admission.manage'])).toBe(false);
+    expect(routePermissionAllowed(grants,'/plan/admission-records/id/evaluation/decision','POST',['admission.manage'])).toBe(false);
+    grants.add(routeViewCode(scores));grants.add(routeActionCode(scores,'admission.manage'));
+    expect(routePermissionAllowed(grants,'/plan/admission-rounds/id/scores','PUT',['admission.manage'])).toBe(true);
+    expect(routePermissionAllowed(grants,'/plan/admission-records/id/evaluation/decision','POST',['admission.manage'])).toBe(true);
+  });
 });
