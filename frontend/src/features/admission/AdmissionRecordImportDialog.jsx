@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import {
   Alert, Box, Button, CircularProgress, Paper, Stack,
@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import { ArrowDownTrayIcon, ArrowUpTrayIcon } from "../../components/AppIcons";
 import ExcelImportWizard from "../../components/ExcelImportWizard";
+import IntakeRoundSelect from "../../components/IntakeRoundSelect";
 import { API_BASE_URL } from "../../config/http";
 import { notify } from "../../utils/notify";
 import { exportImportErrorsExcel } from "../../utils/importErrorExport";
@@ -33,6 +34,14 @@ export default function AdmissionRecordImportDialog({
   const [exportingErrors, setExportingErrors] = useState(false);
   const [parseError, setParseError] = useState("");
   const [parsed, setParsed] = useState(null);
+  const initialRound = defaultIntakeRound && defaultIntakeRound !== "unassigned" ? String(defaultIntakeRound) : "";
+  const [selectedRound, setSelectedRound] = useState(initialRound);
+
+  useEffect(() => {
+    if (open) {
+      setSelectedRound(defaultIntakeRound && defaultIntakeRound !== "unassigned" ? String(defaultIntakeRound) : "");
+    }
+  }, [open, defaultIntakeRound]);
 
   const reset = () => {
     setStep(0);
@@ -74,7 +83,7 @@ export default function AdmissionRecordImportDialog({
     setFileName(file.name);
     try {
       const buffer = await readAdmissionImportFile(file);
-      const roundValue = defaultIntakeRound && defaultIntakeRound !== "unassigned" ? Number(defaultIntakeRound) : null;
+      const roundValue = selectedRound && selectedRound !== "unassigned" ? Number(selectedRound) : null;
       const result = await parseAdmissionImportExcel(buffer, {
         majors,
         profileTypes,
@@ -108,17 +117,19 @@ export default function AdmissionRecordImportDialog({
   };
 
   const handleConfirmImport = async () => {
-    if (step !== 2 || !parsed?.rows?.length || importing) return;
+    const roundNumber = Number(selectedRound);
+    if (step !== 2 || !parsed?.rows?.length || importing || !Number.isInteger(roundNumber) || roundNumber < 1) return;
     setImporting(true);
     setParseError("");
     try {
+      const rowsWithRound = parsed.rows.map((row) => ({ ...row, intakeRound: row.intakeRound ?? roundNumber }));
       const { data } = await axios.post(
         `${API_BASE_URL}/plan/admission-records/bulk-import`,
-        { rows: parsed.rows },
+        { rows: rowsWithRound },
         { withCredentials: true },
       );
-      const count = data?.importedCount ?? parsed.rows.length;
-      notify.success(`Đã import thành công ${count} hồ sơ tuyển sinh.`);
+      const count = data?.importedCount ?? rowsWithRound.length;
+      notify.success(`Đã import thành công ${count} hồ sơ tuyển sinh (Đợt ${roundNumber}).`);
       reset();
       onClose?.();
       await onImported?.();
@@ -133,6 +144,7 @@ export default function AdmissionRecordImportDialog({
   const previewCount = parsed?.previewRows?.length || 0;
   const validCount = parsed?.rows?.length || 0;
   const errorCount = parsed?.errors?.length || 0;
+  const hasRound = Number.isInteger(Number(selectedRound)) && Number(selectedRound) >= 1;
 
   return (
     <ExcelImportWizard
@@ -142,8 +154,8 @@ export default function AdmissionRecordImportDialog({
       title="IMPORT HỒ SƠ TUYỂN SINH TỪ EXCEL"
       activeStep={step}
       onStepChange={setStep}
-      canProceedToCheck={previewCount > 0}
-      canProceedToConfirm={validCount > 0}
+      canProceedToCheck={previewCount > 0 && hasRound}
+      canProceedToConfirm={validCount > 0 && hasRound}
       validCount={validCount}
       errorCount={errorCount}
       onExportErrors={handleExportErrors}
@@ -158,8 +170,17 @@ export default function AdmissionRecordImportDialog({
             <Typography variant="body2" sx={{ color: "var(--text-secondary, #354959)" }}>
               Chọn file <strong>.xlsx</strong> theo bộ cột chuẩn (<code>TenNganhHoc</code>, <code>Mã HV</code>, <code>Họ đệm</code>, <code>Tên</code>, <code>Ngày sinh</code>, <code>CMND</code>, thông tin liên hệ, giấy tờ, bằng cấp...). Hệ thống sẽ hiển thị bản xem trước dữ liệu đọc được trước khi kiểm tra hợp lệ.
             </Typography>
-            <Stack direction="row" gap={1.25} alignItems="center" flexWrap="wrap">
-              <Button variant="outlined" size="small" startIcon={<ArrowDownTrayIcon />} onClick={handleDownloadTemplate} disabled={importing || parsing}>
+            <Stack direction="row" gap={1.5} alignItems="flex-end" flexWrap="wrap">
+              <IntakeRoundSelect
+                required
+                year={defaultYear}
+                value={selectedRound}
+                onChange={setSelectedRound}
+                label="Đợt tuyển sinh áp dụng *"
+                disabled={importing || parsing}
+                sx={{ minWidth: 200 }}
+              />
+              <Button variant="outlined" size="small" startIcon={<ArrowDownTrayIcon />} onClick={handleDownloadTemplate} disabled={importing || parsing} sx={{ height: 38 }}>
                 Tải file Excel mẫu
               </Button>
               <Button
@@ -168,7 +189,7 @@ export default function AdmissionRecordImportDialog({
                 startIcon={<ArrowUpTrayIcon />}
                 onClick={() => fileInputRef.current?.click()}
                 disabled={importing || parsing}
-                sx={{ bgcolor: "var(--primary, #00658A)", "&:hover": { bgcolor: "var(--primary-dark, #004D6B)" } }}
+                sx={{ height: 38, bgcolor: "var(--primary, #00658A)", "&:hover": { bgcolor: "var(--primary-dark, #004D6B)" } }}
               >
                 {fileName ? "Chọn file Excel khác" : "Chọn file Excel (.xlsx)"}
               </Button>
@@ -186,6 +207,11 @@ export default function AdmissionRecordImportDialog({
                 </Typography>
               )}
             </Stack>
+            {previewCount > 0 && !hasRound && (
+              <Alert severity="warning">
+                Vui lòng chọn <strong>Đợt tuyển sinh áp dụng</strong> trước khi chuyển sang bước kiểm tra và import.
+              </Alert>
+            )}
 
             {parsing && (
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 2 }}>
@@ -277,7 +303,8 @@ export default function AdmissionRecordImportDialog({
           <Stack spacing={1.5}>
             {parseError && <Alert severity="error">{parseError}</Alert>}
             <Alert severity="info">
-              Xác nhận ghi <strong>{validCount} hồ sơ hợp lệ</strong> vào hệ thống
+              Xác nhận ghi <strong>{validCount} hồ sơ hợp lệ</strong> vào hệ thống — <strong>Đợt {selectedRound}</strong>
+              {defaultYear ? ` (Năm ${defaultYear})` : ""}
               {errorCount > 0 ? ` (${errorCount} dòng lỗi đã được loại trừ — có thể xuất ra Excel để sửa sau)` : ""}.
             </Alert>
             <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 300 }}>
