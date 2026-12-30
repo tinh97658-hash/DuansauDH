@@ -28,6 +28,7 @@ import { collectReportPages, tableReport } from "../../utils/reportExport";
 import { preloadPage } from "../../utils/lazyPage";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import AdmissionTuitionCheckbox from "../../features/admission/AdmissionTuitionCheckbox";
 import AdmissionRecordImportDialog from "../../features/admission/AdmissionRecordImportDialog";
 import FilterSearchField from "../../components/FilterSearchField";
@@ -338,6 +339,28 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
     { key: "status", label: "Trạng thái", width: 160, align: "center" },
     { key: "actions", label: "Thao tác", width: isMastersList ? 90 : 110, minWidth: 80, align: "center" },
   ];
+
+  const getAdmissionColumnValue = useCallback((row, key) => {
+    if (key === "code") return row.code;
+    if (key === "groupCode") return row.classGroupCode || row.classGroup?.code || "";
+    if (key === "lastName") return personNameParts(row).familyAndMiddle;
+    if (key === "firstName") return personNameParts(row).givenName;
+    if (key === "email") return row.email;
+    if (key === "dob") return formatDate(row.dob);
+    if (key === "gender") return row.gender;
+    if (key === "idCard") return row.idCard;
+    if (key === "academicYear") return row.academicYear;
+    if (key === "intakeRound") return row.intakeRound ? `Đợt ${row.intakeRound}` : "Chưa xác định";
+    if (key === "trainingLevel") return row.trainingLevel;
+    if (key === "major") return row.majorName || row.major?.name || "";
+    if (key === "phone") return row.phone;
+    if (key === "tuition") return row.extraData?.tuitionPayment?.paid ? "Đã nộp" : "Chưa nộp";
+    if (key === "status") return isStudyManagement ? studyManagementStatusLabel(row.studyStatus) : (row.studyStatus || "");
+    return row[key];
+  }, [isStudyManagement]);
+  const { rows: displayedRecords, tableProp: admissionColumnFilter } = useTableColumnFilter(records, {
+    getValue: getAdmissionColumnValue,
+  });
 
   // Load Majors
   const [profileTypeOptions, setProfileTypeOptions] = useState([]);
@@ -855,10 +878,10 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
             boxShadow: "0 5px 18px rgba(23, 62, 117, 0.06)",
           }}
         >
-          <ResizableTable key={mode} className={isStudyManagement ? undefined : "admission-records-table"} columns={columns} storageKey={`admission-records-columns:${mode}`} freezeThrough="firstName" aria-label={isStudyManagement ? "Hồ sơ bảo lưu" : isMastersList ? "Hồ sơ trúng tuyển" : "Hồ sơ tuyển sinh"}>
+          <ResizableTable key={mode} className={isStudyManagement ? undefined : "admission-records-table"} columns={columns} storageKey={`admission-records-columns:${mode}`} freezeThrough="firstName" columnFilter={admissionColumnFilter} aria-label={isStudyManagement ? "Hồ sơ bảo lưu" : isMastersList ? "Hồ sơ trúng tuyển" : "Hồ sơ tuyển sinh"}>
 
             <TableBody>
-              {records.length === 0 ? (
+              {displayedRecords.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={columns.length} align="center" sx={{ py: 6, color: "#607486", fontSize: 13 }}>
                     Chưa có hồ sơ tuyển sinh nào theo điều kiện lọc.
@@ -872,7 +895,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
                   </TableCell>
                 </TableRow>
               ) : (
-                records.map((r, index) => (
+                displayedRecords.map((r, index) => (
                   <TableRow
                     key={r.id}
                     hover

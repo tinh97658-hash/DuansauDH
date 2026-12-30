@@ -19,6 +19,7 @@ import FilterSelectField from "../../components/FilterSelectField";
 import FilterSearchField from "../../components/FilterSearchField";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import DocumentExportMenu from "../../components/DocumentExportMenu";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import AppDialog from "../../components/AppDialog";
@@ -263,9 +264,23 @@ export default function ExamLists() {
   } : selectedEntry?.group;
   const selectedOffering = selectedEntry ? { ...selectedEntry.offering, subject: selectedEntry.subject, subjectId: subjectKey(selectedEntry.subject) } : undefined;
   const visible = visibleGradeRows(rows, mode, "");
+  const getExamListColumnValue = React.useCallback((row, key) => {
+    if (key === "code") return row.code;
+    if (key === "lastName") return personNameParts(row).familyAndMiddle;
+    if (key === "firstName") return personNameParts(row).givenName;
+    if (key === "dob") return displayGradeDate(row.dob);
+    if (key === "gender") return row.gender;
+    if (key === "classGroup") return row.classGroupCode || "";
+    if (key === "eligible") return row.eligible === true ? "Đủ tư cách" : row.eligible === false ? "Không đủ" : "Chưa xét";
+    if (key === "result") return RESULT_LABELS[row.result] || row.result || "";
+    return row[key];
+  }, []);
+  const { rows: filteredExamRows, tableProp: examColumnFilter } = useTableColumnFilter(visible, {
+    getValue: getExamListColumnValue,
+  });
   const currentPage = page;
   const pageStart = (currentPage - 1) * PAGE_SIZE;
-  const pageRows = visible;
+  const pageRows = filteredExamRows;
   const examPrintReady = newWorkflow&&workflow.eligibility.status==='approved'&&!dirtyCount;
   const remainingUnassessed = unassessedRows === null ? null : Math.max(0, unassessedRows + Object.values(dirty).reduce(
     (count, row) => count + Number(row.eligible === null) - Number(row.savedEligibility == null), 0,
@@ -549,8 +564,8 @@ export default function ExamLists() {
           <Typography component="h1">Chưa chọn lớp học phần</Typography>
           <Typography>Chọn lớp học phần và môn ở phía trên để xem bảng điểm.</Typography>
         </Box> : <TableContainer sx={{ overflowX: "auto" }} className="exam-table-container exam-no-print" onKeyDown={navigateScoreGrid} onPointerDownCapture={() => { if (canSubmitGrades && !teachingCompleted) showCompletionWarning(); }}>
-          <ResizableTable columns={columns} storageKey="masters-exam-gradebook-columns" freezeThrough="firstName">
-            <TableBody>{!visible.length ? <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 6, color: "#607486" }}>{!groupId ? "Chưa có lớp học viên." : !offeringId ? "Lớp chưa có học phần được tổ chức. Hãy tạo lớp học phần để nhập điểm." : "Không có học viên phù hợp với danh sách đang chọn."}</TableCell></TableRow> : pageRows.map((row, index) => {
+          <ResizableTable columns={columns} storageKey="masters-exam-gradebook-columns" freezeThrough="firstName" columnFilter={examColumnFilter}>
+            <TableBody>{!pageRows.length ? <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 6, color: "#607486" }}>{!groupId ? "Chưa có lớp học viên." : !offeringId ? "Lớp chưa có học phần được tổ chức. Hãy tạo lớp học phần để nhập điểm." : "Không có học viên phù hợp với danh sách đang chọn."}</TableCell></TableRow> : pageRows.map((row, index) => {
               const name = personNameParts(row);
               const rowLocked = locked || row.canEditGrade === false || !!row.profileForeignLanguageExempt || !!row.studyLeaveFailure;
               return <TableRow key={row.participantId} hover sx={{ "& td": { fontSize: 12.5, py: 0.75, borderColor: "#E2EBF2" }, ...(dirty[row.participantId] ? { bgcolor: "#FFFDF5" } : {}) }}>

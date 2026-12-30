@@ -8,6 +8,7 @@ import FilterSelectField from "../../components/FilterSelectField";
 import FilterDateField from "../../components/FilterDateField";
 import { formatDateTime } from "../../utils/dateFormat";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import ListPagination from "../../components/ListPagination";
 import { listAuditLogs, listChangeLogs, listChangeLogTables } from "../../features/accounts/api";
 import { AUDIT_ACTION_LABELS, auditActionLabel, changeOperationLabel, tableLabel } from "../../features/accounts/constants";
@@ -92,6 +93,20 @@ const ManagementLogs = () => {
 
   useEffect(() => { load(); }, [load]);
 
+  const getMgmtLogValue = useCallback((log, key) => {
+    if (key === "time") return formatTime(log.createdAt);
+    if (key === "action") return auditActionLabel(log.action);
+    if (key === "actor") return renderActor(log.actor);
+    if (key === "profile") return log.actorProfile?.name || "";
+    if (key === "target") return renderActor(log.target);
+    if (key === "ip") return log.ip || "";
+    if (key === "details") return renderMetadata(log.metadata);
+    return log[key];
+  }, []);
+  const { rows: displayedLogs, tableProp: mgmtColumnFilter } = useTableColumnFilter(logs, {
+    getValue: getMgmtLogValue,
+  });
+
   return (
     <>
       <Paper variant="outlined" sx={filterPaperSx}>
@@ -108,7 +123,7 @@ const ManagementLogs = () => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <TableContainer component={Paper} variant="outlined">
-        <ResizableTable columns={managementColumns} storageKey="system-audit-logs-columns" aria-label="Nhật ký thao tác">
+        <ResizableTable columns={managementColumns} storageKey="system-audit-logs-columns" columnFilter={mgmtColumnFilter} aria-label="Nhật ký thao tác">
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
@@ -118,9 +133,9 @@ const ManagementLogs = () => {
                   ))}
                 </TableRow>
               ))
-            ) : logs.length === 0 ? (
+            ) : displayedLogs.length === 0 ? (
               <TableRow><TableCell colSpan={managementColumns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Không có bản ghi phù hợp.</TableCell></TableRow>
-            ) : logs.map((log) => (
+            ) : displayedLogs.map((log) => (
               <TableRow key={log.id} hover>
                 <TableCell>{formatTime(log.createdAt)}</TableCell>
                 <TableCell>{auditActionLabel(log.action)}</TableCell>
@@ -177,6 +192,21 @@ const DataChangeLogs = () => {
       .catch(() => setTables([]));
   }, []);
 
+  const getChangeLogValue = useCallback((log, key) => {
+    if (key === "time") return formatTime(log.changedAt);
+    if (key === "operation") return changeOperationLabel(log.operation);
+    if (key === "table") return tableLabel(log.tableName);
+    if (key === "rowPk") return log.rowPk || "";
+    if (key === "actor") return renderChangeActor(log);
+    if (key === "profile") return log.actorProfile?.name || "";
+    if (key === "columns") return renderChangedColumns(log.changedColumns);
+    if (key === "details") return renderMetadata(payloadOf(log));
+    return log[key];
+  }, []);
+  const { rows: displayedChangeLogs, tableProp: changeColumnFilter } = useTableColumnFilter(logs, {
+    getValue: getChangeLogValue,
+  });
+
   return (
     <>
       <Paper variant="outlined" sx={filterPaperSx}>
@@ -199,7 +229,7 @@ const DataChangeLogs = () => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <TableContainer component={Paper} variant="outlined">
-        <ResizableTable columns={changeColumns} storageKey="system-change-logs-columns" aria-label="Nhật ký thay đổi dữ liệu">
+        <ResizableTable columns={changeColumns} storageKey="system-change-logs-columns" columnFilter={changeColumnFilter} aria-label="Nhật ký thay đổi dữ liệu">
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
@@ -209,9 +239,9 @@ const DataChangeLogs = () => {
                   ))}
                 </TableRow>
               ))
-            ) : logs.length === 0 ? (
+            ) : displayedChangeLogs.length === 0 ? (
               <TableRow><TableCell colSpan={changeColumns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Không có bản ghi phù hợp.</TableCell></TableRow>
-            ) : logs.map((log) => (
+            ) : displayedChangeLogs.map((log) => (
               <TableRow key={log.id} hover>
                 <TableCell>{formatTime(log.changedAt)}</TableCell>
                 <TableCell>{changeOperationLabel(log.operation)}</TableCell>

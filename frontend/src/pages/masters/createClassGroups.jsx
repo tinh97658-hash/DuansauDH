@@ -21,6 +21,7 @@ import FilterSelectField from "../../components/FilterSelectField";
 import ClassGroupCreateDialog, { initialClassGroupForm as initialForm } from "./ClassGroupCreateDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import ListPagination from "../../components/ListPagination";
 import { disciplineOptionLabel, disciplinesFromMajors, majorDisciplineId, majorsForDiscipline } from "../../utils/disciplineScope";
 
@@ -150,8 +151,20 @@ const CreateClassGroups = () => {
         || (g.note || "").toLowerCase().includes(kw);
     });
   }, [groups, majors, search, selectedDiscipline]);
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
-  const pageRows = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const getGroupColumnValue = useCallback((row, key) => {
+    if (key === "curriculum") return row.curriculum ? `${row.curriculum.code} — ${row.curriculum.name}` : "Chưa chọn";
+    if (key === "major") return row.major?.name;
+    if (key === "responsibleStaffCompact") return row.responsibleStaff?.name || "Chưa phân công";
+    if (key === "year") return row.academicYear;
+    if (key === "students") return `${row.memberCount || 0}/${row.maxStudents || 40}`;
+    if (key === "status") return row.status === "open" ? "Đang mở" : "Đã đóng";
+    return row[key];
+  }, []);
+  const { rows: columnFilteredGroups, tableProp: groupColumnFilter } = useTableColumnFilter(filtered, {
+    getValue: getGroupColumnValue,
+  });
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(columnFilteredGroups.length / PAGE_SIZE) - 1));
+  const pageRows = columnFilteredGroups.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   useEffect(() => { if (page !== currentPage) setPage(currentPage); }, [page, currentPage]);
   const disciplines = useMemo(() => disciplinesFromMajors(majors), [majors]);
   const visibleMajors = useMemo(() => majorsForDiscipline(majors, selectedDiscipline), [majors, selectedDiscipline]);
@@ -335,6 +348,7 @@ const CreateClassGroups = () => {
         <ResizableTable
           columns={CLASS_GROUP_COLUMNS}
           storageKey="create-class-groups-table-widths"
+          columnFilter={groupColumnFilter}
           aria-label="Danh sách nhóm học phần"
         >
           <TableBody>
@@ -439,7 +453,7 @@ const CreateClassGroups = () => {
           </TableBody>
         </ResizableTable>
       </TableContainer>
-      {!loading && <ListPagination count={filtered.length} page={currentPage} pageSize={PAGE_SIZE}
+      {!loading && <ListPagination count={columnFilteredGroups.length} page={currentPage} pageSize={PAGE_SIZE}
         onPageChange={setPage} recordLabel="nhóm học viên" showSinglePageSummary />}
 
       {/* Add / Edit Dialog */}

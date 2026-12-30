@@ -23,6 +23,7 @@ import ConfirmDialog from "../../components/ConfirmDialog";
 import ClassGroupCreateDialog from "./ClassGroupCreateDialog";
 import ResizableSplit from "../../components/ResizableSplit";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import ListPagination from "../../components/ListPagination";
 import { disciplineOptionLabel, disciplinesFromMajors, majorDisciplineId, majorsForDiscipline } from "../../utils/disciplineScope";
 import { personNameParts } from "../../utils/personName";
@@ -256,9 +257,19 @@ const AssignClassGroups = () => {
     const kw = studentSearch.trim().toLowerCase();
     return !kw || [s.fullName, s.code, s.phone, s.majorName].some((value) => (value || "").toLowerCase().includes(kw));
   });
+  const getCandidateColumnValue = useCallback((row, key) => {
+    if (key === "code") return row.code;
+    if (key === "learner") return row.fullName;
+    if (key === "dob") return formatDate(row.dob);
+    if (key === "tuition") return row.tuitionPaid === true ? "Đã nộp" : row.tuitionPaid === false ? "Chưa nộp" : "Chưa có dữ liệu";
+    return row[key];
+  }, []);
+  const { rows: columnFilteredStudents, tableProp: candidateColumnFilter } = useTableColumnFilter(filteredStudents, {
+    getValue: getCandidateColumnValue,
+  });
   useEffect(() => { setCandidatePage(0); }, [scopeKey, studentSearch, targetGroupId]);
-  const safeCandidatePage = Math.min(candidatePage, Math.max(0, Math.ceil(filteredStudents.length / candidatePageSize) - 1));
-  const pagedStudents = filteredStudents.slice(safeCandidatePage * candidatePageSize, (safeCandidatePage + 1) * candidatePageSize);
+  const safeCandidatePage = Math.min(candidatePage, Math.max(0, Math.ceil(columnFilteredStudents.length / candidatePageSize) - 1));
+  const pagedStudents = columnFilteredStudents.slice(safeCandidatePage * candidatePageSize, (safeCandidatePage + 1) * candidatePageSize);
   const majorById = useMemo(() => new Map(majors.map((m) => [m.id, m])), [majors]);
   const visibleSelectedCount = pagedStudents.filter((s) => selectedStudentIds.includes(s.id)).length;
   const handleToggleSelectAll = (e) => {
@@ -546,6 +557,7 @@ const AssignClassGroups = () => {
             <TableContainer className="assignment-scroll" sx={{ flexGrow: 1, maxHeight: 520, border: "1px solid #D8E5EF", borderRadius: 0, overflow: "auto" }}>
               <ResizableTable columns={candidateColumns} storageKey="masters-assignment-candidate-compact-v2-column-widths"
                 freezeThrough="learner"
+                columnFilter={candidateColumnFilter}
                 aria-label="Học viên chưa phân nhóm" className="assignment-table assignment-candidates assignment-resizable"
                 sx={{
                   "& td, & th": { whiteSpace: "normal", overflow: "hidden", textOverflow: "ellipsis" },
@@ -611,7 +623,7 @@ const AssignClassGroups = () => {
               </ResizableTable>
             </TableContainer>
             <ListPagination
-              count={filteredStudents.length}
+              count={columnFilteredStudents.length}
               page={safeCandidatePage}
               pageSize={candidatePageSize}
               pageSizeOptions={[25, 50, 100]}

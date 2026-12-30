@@ -19,6 +19,7 @@ import FilterSelectField from "../../components/FilterSelectField";
 import AppDialog from "../../components/AppDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import ListPagination from "../../components/ListPagination";
 import { API_BASE_URL } from "../../config/http";
 import { disciplineOptionLabel, disciplinesFromMajors, majorsForDiscipline } from "../../utils/disciplineScope";
@@ -143,11 +144,26 @@ export default function BridgeCourse() {
         .some((v) => String(v || "").toLocaleLowerCase("vi").includes(key));
     });
   }, [disciplineId, rows, search, visibleMajors]);
+  const getBridgeColumnValue = useCallback((row, key) => ({
+    code: row.admissionRecord?.code,
+    familyMiddle: personNameParts(row.admissionRecord).familyAndMiddle,
+    givenName: personNameParts(row.admissionRecord).givenName,
+    major: row.admissionRecord?.major?.name || row.admissionRecord?.majorName,
+    subject: `${row.subject?.code || ""} - ${row.subject?.name || ""}`,
+    credits: row.subject?.credits,
+    year: row.academicYear,
+    status: (STATES[row.status] || STATES.assigned)[0],
+    score: row.score,
+    result: (RESULTS[row.result] || RESULTS.pending)[0],
+  })[key], []);
+  const { rows: columnFilteredVisible, tableProp: bridgeColumnFilter } = useTableColumnFilter(visible, {
+    getValue: getBridgeColumnValue,
+  });
   useEffect(() => { setPage(0); }, [year, status, disciplineId, major, search]);
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / pageSize) - 1));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(columnFilteredVisible.length / pageSize) - 1));
   const pagedVisible = useMemo(
-    () => visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize),
-    [visible, currentPage, pageSize],
+    () => columnFilteredVisible.slice(currentPage * pageSize, (currentPage + 1) * pageSize),
+    [columnFilteredVisible, currentPage, pageSize],
   );
 
   const create = async () => {
@@ -221,12 +237,13 @@ export default function BridgeCourse() {
       <ResizableTable
         columns={columns}
         storageKey="bridge-course-table-widths"
+        columnFilter={bridgeColumnFilter}
         aria-label="Danh sách học bổ sung kiến thức"
       >
         <TableBody>
           {loading ? (
             <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 6 }}><CircularProgress size={30} /></TableCell></TableRow>
-          ) : !visible.length ? (
+          ) : !columnFilteredVisible.length ? (
             <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 6 }}>Chưa có đăng ký phù hợp bộ lọc.</TableCell></TableRow>
           ) : (
             pagedVisible.map((r) => (
@@ -254,7 +271,7 @@ export default function BridgeCourse() {
       </ResizableTable>
     </TableContainer>
     <ListPagination
-      count={visible.length}
+      count={columnFilteredVisible.length}
       page={currentPage}
       pageSize={pageSize}
       pageSizeOptions={[25, 50, 100]}

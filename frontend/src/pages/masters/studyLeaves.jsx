@@ -11,6 +11,7 @@ import FilterSearchField from '../../components/FilterSearchField';
 import FilterSelectField from '../../components/FilterSelectField';
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from '../../components/ResizableTable';
+import useTableColumnFilter from '../../hooks/useTableColumnFilter';
 import { preloadPage } from '../../utils/lazyPage';
 import { API_BASE_URL } from '../../config/http';
 import { leaveDate, leaveStatusLabels } from '../../features/learners/StudyLeavePanel';
@@ -83,6 +84,17 @@ function StudyLeaveList() {
     load();
     return () => { cancelled = true; };
   }, [status, debouncedSearch, page, revision]);
+  const getLeaveColumnValue = React.useCallback((row, key) => {
+    if (key === 'learner') return `${row.fullName || ''} (${row.code || ''})`;
+    if (key === 'class') return row.classCode || '';
+    if (key === 'dates') return `${leaveDate(row.startDate)} – ${leaveDate(row.endDate)}`;
+    if (key === 'status') return leaveStatusLabels[row.status] || row.status;
+    if (key === 'overdue') return row.status === 'overdue' ? `${row.overdueDays} ngày` : '';
+    return row[key];
+  }, []);
+  const { rows: displayedLeaveRows, tableProp: leaveColumnFilter } = useTableColumnFilter(result.rows, {
+    getValue: getLeaveColumnValue,
+  });
   return <>
     <Paper variant="outlined" sx={{ p: 1.5, mb: 1.5, bgcolor: '#FFF', borderColor: '#C6D5E1', borderRadius: '4px', boxShadow: 'none' }}>
       <Stack className="app-filter-toolbar" direction="row" gap={1.5} alignItems="flex-end">
@@ -118,7 +130,7 @@ function StudyLeaveList() {
     {error && <Alert severity="error" sx={{ mb: 1.5 }}>{error}</Alert>}
     <Paper variant="outlined" sx={{ borderColor: '#D7E4EE', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(23, 62, 117, 0.04)' }}>
       <TableContainer sx={{ overflow: 'auto' }}>
-      <ResizableTable className="study-leaves-table" columns={COLUMNS} storageKey="study-leaves-table-widths:compact-v2" aria-label="Danh sách bảo lưu" sx={{ '& td:first-of-type .MuiTypography-root': { whiteSpace: 'normal', overflowWrap: 'anywhere' } }}><TableBody>{result.rows.map(row => {
+      <ResizableTable className="study-leaves-table" columns={COLUMNS} storageKey="study-leaves-table-widths:compact-v2" columnFilter={leaveColumnFilter} aria-label="Danh sách bảo lưu" sx={{ '& td:first-of-type .MuiTypography-root': { whiteSpace: 'normal', overflowWrap: 'anywhere' } }}><TableBody>{displayedLeaveRows.map(row => {
         const active = ['active', 'expiring', 'overdue'].includes(row.status);
         const pendingExtension = row.extensions?.some(item => item.status === 'pending');
         return <TableRow hover key={row.id}>

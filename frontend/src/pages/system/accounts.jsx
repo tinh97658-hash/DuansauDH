@@ -13,6 +13,7 @@ import FilterSearchField from "../../components/FilterSearchField";
 import FilterSelectField from "../../components/FilterSelectField";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import { personNameParts } from "../../utils/personName";
 import { usePermissions } from "../../features/accounts/usePermissions";
 import {
@@ -93,8 +94,19 @@ const Accounts = () => {
     });
   }, [accounts, search, statusFilter, roleFilter]);
 
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
-  const visible = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const getAccountColumnValue = useCallback((account, key) => {
+    if (key === "lastName") return personNameParts(account).familyAndMiddle;
+    if (key === "firstName") return personNameParts(account).givenName;
+    if (key === "email") return account.email;
+    if (key === "roles") return (account.roles || []).map((r) => roleLabel(r.code, r.name)).join(", ");
+    if (key === "status") return account.status === "active" ? "Đang hoạt động" : "Đã khóa";
+    return account[key];
+  }, []);
+  const { rows: columnFilteredAccounts, tableProp: accountColumnFilter } = useTableColumnFilter(filtered, {
+    getValue: getAccountColumnValue,
+  });
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(columnFilteredAccounts.length / pageSize) - 1));
+  const visible = columnFilteredAccounts.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   const openCreate = () => { setEditing(null); setForm(emptyForm()); setFormError(""); setEditorOpen(true); };
   const openEdit = (account) => {
@@ -229,7 +241,7 @@ const Accounts = () => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <TableContainer component={Paper} variant="outlined">
-        <ResizableTable columns={columns} storageKey="system-accounts-columns" aria-label="Tài khoản nhân sự">
+        <ResizableTable columns={columns} storageKey="system-accounts-columns" columnFilter={accountColumnFilter} aria-label="Tài khoản nhân sự">
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
@@ -239,7 +251,7 @@ const Accounts = () => {
                   ))}
                 </TableRow>
               ))
-            ) : filtered.length === 0 ? (
+            ) : columnFilteredAccounts.length === 0 ? (
               <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 4, color: "text.secondary" }}>Chưa có tài khoản phù hợp.</TableCell></TableRow>
             ) : visible.map((account) => (
               <TableRow key={account.id} hover>
@@ -275,7 +287,7 @@ const Accounts = () => {
           </TableBody>
         </ResizableTable>
       </TableContainer>
-      <ListPagination count={filtered.length} page={currentPage} pageSize={pageSize}
+      <ListPagination count={columnFilteredAccounts.length} page={currentPage} pageSize={pageSize}
         pageSizeOptions={[25, 50, 100]}
         onPageChange={setPage}
         onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} />

@@ -1,9 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Box, Table, TableCell, TableHead, TableRow } from "@mui/material";
+import { Box, IconButton, Table, TableCell, TableHead, TableRow } from "@mui/material";
 import { useAppearanceSettings } from "../context/AppearanceSettings";
 import FloatingTableScrollbar from './FloatingTableScrollbar';
+import ColumnFilterPopover, { FilterFunnelIcon, TableColumnFilterBar } from "./ColumnFilterPopover";
+import { isColumnFilterable } from "../utils/tableColumnFilter";
 
-export default function ResizableTable({ columns, storageKey, children, freezeThrough, className, "aria-label": ariaLabel, sx = {} }) {
+export default function ResizableTable({ columns, storageKey, children, freezeThrough, className, "aria-label": ariaLabel, sx = {}, columnFilter = null }) {
+  const [filterAnchor, setFilterAnchor] = useState(null);
+  const [filterColumn, setFilterColumn] = useState(null);
   const textScale = (useAppearanceSettings()?.fontSize || 100) / 100;
   const [widths, setWidths] = useState(() => {
     try {
@@ -86,7 +90,9 @@ export default function ResizableTable({ columns, storageKey, children, freezeTh
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  return <Box ref={wrapperRef} sx={{ position: "relative", width: "100%", minWidth: baseWidth, "@media print": { minWidth: baseWidth / textScale } }}><Table ref={tableRef} size="small" stickyHeader className={className} aria-label={ariaLabel} sx={{
+  return <Box ref={wrapperRef} sx={{ position: "relative", width: "100%", minWidth: baseWidth, "@media print": { minWidth: baseWidth / textScale } }}>
+    <TableColumnFilterBar columns={columns} columnFilter={columnFilter} />
+    <Table ref={tableRef} size="small" stickyHeader className={className} aria-label={ariaLabel} sx={{
     tableLayout: "fixed", width: columns.reduce((sum, column) => sum + widthOf(column), 0),
     // Collapsed borders leave seams when cells stick at different scroll offsets.
     ...(frozenIndex >= 0 ? { borderCollapse: "separate", borderSpacing: 0 } : {}),
@@ -105,8 +111,52 @@ export default function ResizableTable({ columns, storageKey, children, freezeTh
       "--app-column-print-width": `${baseWidthOf(column) / textScale + (stretchKeys.has(column.key) ? printExtraWidth : 0)}px`,
     }} />)}</colgroup>
     <TableHead><TableRow>
-      {columns.map((column, index) => <TableCell key={column.key} align={column.align || "left"} padding={column.padding || "normal"}>
-        {column.header ?? column.label}
+      {columns.map((column, index) => {
+        const showFilter = Boolean(columnFilter && isColumnFilterable(column));
+        const isFiltered = showFilter && Boolean(columnFilter.filters?.[column.key]);
+        const sortDir = showFilter && columnFilter.sort?.key === column.key ? columnFilter.sort.direction : null;
+        const isActive = isFiltered || Boolean(sortDir);
+        return <TableCell key={column.key} align={column.align || "left"} padding={column.padding || "normal"}>
+          {showFilter ? (
+            <Box sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: column.align === "right" ? "flex-end" : column.align === "center" ? "center" : "space-between",
+              gap: 0.5,
+              width: "100%",
+              pr: 0.75,
+              minWidth: 0,
+            }}>
+              <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
+                {column.header ?? column.label}
+              </Box>
+              <IconButton
+                size="small"
+                aria-label={`Lọc cột ${column.label}`}
+                aria-haspopup="dialog"
+                aria-expanded={Boolean(filterAnchor && filterColumn?.key === column.key)}
+                title={isActive ? `Đang lọc/sắp xếp cột ${column.label}` : `Lọc / sắp xếp cột ${column.label}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setFilterAnchor(event.currentTarget);
+                  setFilterColumn(column);
+                }}
+                sx={{
+                  p: 0.25,
+                  ml: column.align === "left" || !column.align ? "auto" : 0,
+                  flexShrink: 0,
+                  borderRadius: "4px",
+                  color: isActive ? "#00658A" : "#64748B",
+                  bgcolor: isActive ? "#DCEEF6" : "transparent",
+                  opacity: isActive ? 1 : 0.7,
+                  "&:hover": { opacity: 1, bgcolor: "#E2EEF5", color: "#00658A" },
+                  "@media print": { display: "none" },
+                }}
+              >
+                <FilterFunnelIcon active={isActive} />
+              </IconButton>
+            </Box>
+          ) : (column.header ?? column.label)}
         <Box
           role="slider" aria-orientation="horizontal" tabIndex={0}
           aria-label={`Độ rộng cột ${column.label}`}
@@ -148,10 +198,22 @@ export default function ResizableTable({ columns, storageKey, children, freezeTh
             "&:focus-visible": { outline: "none" },
           }}
         />
-      </TableCell>)}
+      </TableCell>;
+      })}
     </TableRow></TableHead>
     {children}
   </Table>
+    {columnFilter ? (
+      <ColumnFilterPopover
+        anchorEl={filterAnchor}
+        column={filterColumn}
+        columnFilter={columnFilter}
+        onClose={() => {
+          setFilterAnchor(null);
+          setFilterColumn(null);
+        }}
+      />
+    ) : null}
     {preview && <Box aria-hidden="true" sx={{
       position: "absolute", top: 0, bottom: 0, left: preview.left - 1,
       borderLeft: "1px dashed #00658A", zIndex: 5, pointerEvents: "none",

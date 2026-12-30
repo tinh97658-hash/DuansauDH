@@ -7,6 +7,7 @@ import { Alert, Button, Chip, CircularProgress, MenuItem, Paper, TableBody, Tabl
 import FeatureLayout from "../../components/FeatureLayout";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import FilterSelectField from "../../components/FilterSelectField";
 import FilterSearchField from "../../components/FilterSearchField";
 import { disciplinesFromMajors, majorDisciplineId, majorsForDiscipline } from "../../utils/disciplineScope";
@@ -152,6 +153,19 @@ export default function ClassScoreSummary() {
     }
   };
 
+  const getScoreSummaryColumnValue = React.useCallback((row, key) => {
+    if (key === "code") return row.code;
+    if (key === "lastName") return personNameParts(row).familyAndMiddle;
+    if (key === "firstName") return personNameParts(row).givenName;
+    if (key === "dob") return displayGradeDate(row.dob);
+    if (key === "gender") return row.gender;
+    if (row.scores && key in row.scores) return scoreSummaryValue(row.scores[key]);
+    return row[key];
+  }, []);
+  const { rows: displayedSummaryRows, tableProp: summaryColumnFilter } = useTableColumnFilter(currentReport?.rows || [], {
+    getValue: getScoreSummaryColumnValue,
+  });
+
   return <FeatureLayout title="Tổng hợp điểm của lớp" group="BÁO CÁO">
     <section className="css-report" aria-label="Tổng hợp điểm của lớp" data-export-managed="true">
       <Paper variant="outlined" className="css-filters">
@@ -198,10 +212,10 @@ export default function ClassScoreSummary() {
         {!currentReport.curriculum && <Alert severity="warning">Lớp chưa được gán chương trình đào tạo. Hãy chọn CTĐT cho lớp để xem đầy đủ các học phần.</Alert>}
         {currentReport.curriculum && !subjects.length && <Alert severity="info">Chương trình đào tạo chưa có học phần.</Alert>}
         <TableContainer className="css-table-scroll">
-          <ResizableTable columns={columns} storageKey="report-class-score-summary-widths" freezeThrough="firstName">
+          <ResizableTable columns={columns} storageKey="report-class-score-summary-widths" freezeThrough="firstName" columnFilter={summaryColumnFilter}>
             <TableBody>
-              {!currentReport.rows.length && <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 5 }}>{debouncedSearch ? "Không có học viên phù hợp với tìm kiếm." : "Lớp chưa có học viên."}</TableCell></TableRow>}
-              {currentReport.rows.map((row, index) => {
+              {!displayedSummaryRows.length && <TableRow><TableCell colSpan={columns.length} align="center" sx={{ py: 5 }}>{debouncedSearch ? "Không có học viên phù hợp với tìm kiếm." : "Lớp chưa có học viên."}</TableCell></TableRow>}
+              {displayedSummaryRows.map((row, index) => {
                 const name = personNameParts(row);
                 const detailPath = row.admissionRecordId ? `${currentReport.group.program === "doctoral" ? "/plan/admission-records" : "/masters/admitted-records"}/${row.admissionRecordId}?tab=grades&classGroupId=${currentReport.group.id}` : null;
                 const studentInfo = value => detailPath ? <Link className="css-student-link" to={detailPath} title={`Xem bảng điểm của ${row.fullName || row.code}`}>{value}</Link> : value;

@@ -20,6 +20,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import { personNameParts } from "../utils/personName";
 import FilterSearchField from "./FilterSearchField";
 import ResizableTable from "./ResizableTable";
+import useTableColumnFilter from "../hooks/useTableColumnFilter";
 import ListPagination from "./ListPagination";
 import { alphabeticalOptionGroups } from "../utils/optionGroups";
 import { tableReport } from "../utils/reportExport";
@@ -256,8 +257,33 @@ const CatalogManager = ({
     ];
     return rows.filter((row) => haystacks(row).some((v) => String(v ?? "").toLowerCase().includes(keyword)));
   }, [rows, search, parent, tableFields, showCode, fieldOptions, splitPersonName, getNameParts]);
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
-  const visibleRows = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const getCatalogColumnValue = useCallback((row, key) => {
+    if (key === "code") return row.code;
+    if (key === "name") return row.name;
+    if (key === "lastName") return getNameParts(row).familyAndMiddle;
+    if (key === "firstName") return getNameParts(row).givenName;
+    if (key === "sortOrder") return row.sortOrder;
+    if (key === "status") {
+      return activeStatusLabel
+        ? activeStatusLabel(Boolean(row[activeField]), row)
+        : row[activeField] ? "Đang hoạt động" : "Đã ẩn";
+    }
+    if (parent && key === `parent:${parent.field}`) {
+      return parent.display ? parent.display(row) : row[parent.field];
+    }
+    if (key.startsWith("field:")) {
+      const fk = key.slice(6);
+      const f = tableFields.find((item) => item.key === fk);
+      return f ? displayFieldValue(row, f, fieldOptions) : row[fk];
+    }
+    return row[key];
+  }, [parent, tableFields, fieldOptions, getNameParts, activeField, activeStatusLabel]);
+
+  const { rows: columnFilteredRows, tableProp: columnFilterProp } = useTableColumnFilter(filtered, {
+    getValue: getCatalogColumnValue,
+  });
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(columnFilteredRows.length / pageSize) - 1));
+  const visibleRows = columnFilteredRows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   const showActions = isAdmin && (showEditAction || showDeleteAction);
   const parentColumn = parent && { key: `parent:${parent.field}`, label: parent.columnLabel || parent.label, width: 220, minWidth: 100 };
@@ -481,7 +507,7 @@ const CatalogManager = ({
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <TableContainer component={Paper} variant="outlined">
-        <ResizableTable key={columnStorageKey} columns={columns} storageKey={columnStorageKey} aria-label={title}>
+        <ResizableTable key={columnStorageKey} columns={columns} storageKey={columnStorageKey} aria-label={title} columnFilter={columnFilterProp}>
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
@@ -491,7 +517,7 @@ const CatalogManager = ({
                   ))}
                 </TableRow>
               ))
-            ) : filtered.length === 0 ? (
+            ) : columnFilteredRows.length === 0 ? (
               <TableRow><TableCell colSpan={colSpan} align="center" sx={{ py: 4, color: "text.secondary" }}>Chưa có dữ liệu.</TableCell></TableRow>
             ) : visibleRows.map((row, index) => (
               <TableRow key={row.id} hover onDoubleClick={isAdmin && editOnDoubleClick && !inlineEdit ? () => openEdit(row) : undefined}
@@ -539,7 +565,7 @@ const CatalogManager = ({
           </TableBody>
         </ResizableTable>
       </TableContainer>
-      <ListPagination count={filtered.length} page={currentPage} pageSize={pageSize}
+      <ListPagination count={columnFilteredRows.length} page={currentPage} pageSize={pageSize}
         pageSizeOptions={[25, 50, 100]}
         onPageChange={setPage}
         onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(0); }} />

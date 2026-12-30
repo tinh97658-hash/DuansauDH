@@ -8,6 +8,7 @@ import AppDialog from "../../components/AppDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import ListPagination from "../../components/ListPagination";
 import ResizableTable from "../../components/ResizableTable";
+import useTableColumnFilter from "../../hooks/useTableColumnFilter";
 import { useReportExport } from "../../components/ReportExportContext";
 import { tableReport } from "../../utils/reportExport";
 import { getMockConfirmResult } from "../../utils/confirmHelper";
@@ -33,11 +34,22 @@ const BULK_ADMISSION_COLUMNS = [
 export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey, admin, loading = false, thresholdsDirty = false, onRefresh, onDirtyChange, onBusyChange, recordViewControl }) {
   const navigate = useNavigate();
   const [navTarget, setNavTarget] = useState(null);
+  const getScoreColumnValue = React.useCallback((row, key) => {
+    if (key === "name") return row.fullName;
+    if (key === "major") return row.majorName;
+    if (key === "contact") return [row.phone, row.email].filter(Boolean).join("; ");
+    if (key === "condition") return row.stale ? "Cần xác minh lại" : row.meetsCutoff === true ? "Đủ điều kiện" : row.meetsCutoff === false ? "Chưa đạt ngưỡng" : "Chờ xét tuyển";
+    if (key === "status") return row.decision === "admitted" ? "Đã trúng tuyển" : row.decision === "rejected" ? "Không trúng tuyển" : "Chờ xét tuyển";
+    return row[key];
+  }, []);
+  const { rows: filteredVisibleRows, tableProp: scoreColumnFilter } = useTableColumnFilter(visibleRows, {
+    getValue: getScoreColumnValue,
+  });
   const [page, setPage] = useState(1), [previewPage, setPreviewPage] = useState(1);
-  const pageCount = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(filteredVisibleRows.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
-  const pageRows = visibleRows.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageRows = filteredVisibleRows.slice(pageStart, pageStart + PAGE_SIZE);
   useEffect(() => { setPage(1); }, [paginationKey, data.round.id]);
   const [drafts, setDrafts] = useState({});
   const [importDialogOpen, setImportDialogOpen] = useState(false);
@@ -142,6 +154,7 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
       <ResizableTable
         columns={BULK_ADMISSION_COLUMNS}
         storageKey="bulk-admission-table-widths"
+        columnFilter={scoreColumnFilter}
         aria-label="Bảng nhập điểm hồ sơ và xét tuyển"
       >
         <TableBody>
@@ -166,7 +179,7 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
         </TableBody>
       </ResizableTable>
     </TableContainer>
-    <ListPagination aria-label="Phân trang hồ sơ xét tuyển" count={visibleRows.length}
+    <ListPagination aria-label="Phân trang hồ sơ xét tuyển" count={filteredVisibleRows.length}
       page={currentPage - 1} pageSize={PAGE_SIZE} onPageChange={next => setPage(next + 1)} recordLabel="hồ sơ" showSinglePageSummary />
 
     <AppDialog
