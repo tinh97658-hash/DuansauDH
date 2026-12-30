@@ -240,16 +240,22 @@ const CreateClassGroups = () => {
 
   return (
     <FeatureLayout
-      exportConfig={{ disabled: loading || !!error, getReport: () => tableReport("Danh sách nhóm học viên", CLASS_GROUP_COLUMNS, filtered, (row, column) => {
+      exportConfig={{ disabled: loading || !!error, getReport: () => tableReport("Danh sách nhóm học viên", [
+        ...CLASS_GROUP_COLUMNS.filter((c) => c.key !== "actions"),
+        { key: "intakeRound", label: "Đợt tuyển sinh" },
+        { key: "note", label: "Ghi chú" },
+      ], columnFilteredGroups, (row, column) => {
         if (column.key === "curriculum") return row.curriculum ? `${row.curriculum.code} — ${row.curriculum.name}` : "Chưa chọn";
         if (column.key === "major") return row.major?.name;
         if (column.key === "responsibleStaffCompact") return row.responsibleStaff?.name || "Chưa phân công";
         if (column.key === "year") return row.academicYear;
+        if (column.key === "intakeRound") return row.intakeRound ? `Đợt ${row.intakeRound}` : "—";
         if (column.key === "students") return `${row.memberCount || 0}/${row.maxStudents || 40}`;
         if (column.key === "status") return row.status === "open" ? "Đang mở" : "Đã đóng";
+        if (column.key === "note") return row.note || "—";
         return row[column.key];
       },
-      [["Phạm vi", `${filtered.length} nhóm phù hợp bộ lọc`]]) }}
+      [["Phạm vi", `${columnFilteredGroups.length} nhóm phù hợp bộ lọc`]]) }}
       title="Tạo nhóm học viên"
       group="Thủ tục đầu vào"
       desc="Quản lý và mở các nhóm học phần cho học viên Thạc sĩ theo từng ngành học và khóa tuyển sinh."

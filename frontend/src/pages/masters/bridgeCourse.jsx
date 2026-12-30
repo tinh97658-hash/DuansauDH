@@ -202,7 +202,7 @@ export default function BridgeCourse() {
   };
 
   return <FeatureLayout title="Học bổ sung kiến thức" group="Thủ tục đầu vào" desc="Đăng ký, theo dõi tiến độ và kết quả học phần bổ sung kiến thức của học viên Thạc sĩ."
-    exportConfig={{ placement: "inline", disabled: loading, getReport: () => tableReport("Học bổ sung kiến thức", columns, visible, (row, column) => ({
+    exportConfig={{ placement: "inline", disabled: loading, getReport: () => tableReport("Học bổ sung kiến thức", columns, columnFilteredVisible, (row, column) => ({
       code: row.admissionRecord?.code, familyMiddle: personNameParts(row.admissionRecord).familyAndMiddle,
       givenName: personNameParts(row.admissionRecord).givenName, major: row.admissionRecord?.major?.name || row.admissionRecord?.majorName,
       subject: `${row.subject?.code || ""} - ${row.subject?.name || ""}`, credits: row.subject?.credits,

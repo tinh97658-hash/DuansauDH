@@ -428,17 +428,22 @@ const CatalogManager = ({
 
   return (
     <Layout title={title} group={group} desc={desc} exportConfig={{ disabled: loading || !!error,
-      getReport: () => tableReport(title, columns, filtered, (row, column) => {
+      getReport: () => tableReport(title, columns, columnFilteredRows, (row, column) => {
         if (column.key === "lastName") return getNameParts(row).familyAndMiddle;
         if (column.key === "firstName") return getNameParts(row).givenName;
-        if (column.key === "status") return row[activeField] ? activeStatusLabel || "Đang sử dụng" : "Ngừng sử dụng";
+        if (column.key === "status") {
+          const isActive = Boolean(row[activeField]);
+          return typeof activeStatusLabel === "function"
+            ? activeStatusLabel(isActive, row)
+            : isActive ? (activeStatusLabel || "Đang sử dụng") : "Ngừng sử dụng";
+        }
         if (column.key.startsWith("parent:")) return parent.display ? parent.display(row) : row[parent.field];
         if (column.key.startsWith("field:")) {
           const field = tableFields.find(field => `field:${field.key}` === column.key);
           return field.type === "multiline" ? row[field.key] : renderFieldValue(row, field);
         }
         return row[column.key];
-      }, [["Tìm kiếm", search || "Tất cả"], ["Phạm vi", `${filtered.length} bản ghi phù hợp bộ lọc`]]) }}>
+      }, [["Tìm kiếm", search || "Tất cả"], ["Phạm vi", `${columnFilteredRows.length} bản ghi phù hợp bộ lọc`]]) }}>
       <Paper
         variant="outlined"
         sx={{

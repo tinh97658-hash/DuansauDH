@@ -59,14 +59,14 @@ export default function BulkAdmissionWorkflow({ data, visibleRows, paginationKey
   const busy = pending || loading;
   const [error, setError] = useState("");
   const dirty = Object.keys(drafts).length > 0;
-  useReportExport(() => ({ pageOrientation: "landscape", ...tableReport("Điểm xét tuyển", BULK_ADMISSION_COLUMNS, visibleRows, (row, column) => {
+  useReportExport(() => ({ pageOrientation: "landscape", ...tableReport("Điểm xét tuyển", BULK_ADMISSION_COLUMNS, filteredVisibleRows, (row, column) => {
     if (column.key === "name") return row.fullName;
     if (column.key === "major") return row.majorName;
     if (column.key === "contact") return [row.phone, row.email].filter(Boolean).join("; ");
     if (column.key === "condition") return row.stale ? "Cần xác minh lại" : row.meetsCutoff === true ? "Đủ điều kiện" : row.meetsCutoff === false ? "Chưa đạt ngưỡng" : "Chờ xét tuyển";
     if (column.key === "status") return row.decision === "admitted" ? "Đã trúng tuyển" : row.decision === "rejected" ? "Không trúng tuyển" : "Chờ xét tuyển";
     return row[column.key];
-  }, [["Đợt xét tuyển", data.round.name], ["Phạm vi", `${visibleRows.length} hồ sơ phù hợp bộ lọc`]]) }), busy || dirty || thresholdsDirty);
+  }, [["Đợt xét tuyển", data.round.name], ["Phạm vi", `${filteredVisibleRows.length} hồ sơ phù hợp bộ lọc`]]) }), busy || dirty || thresholdsDirty);
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => { onBusyChange?.(pending); }, [pending, onBusyChange]);
   useEffect(() => () => { onDirtyChange?.(false); }, [onDirtyChange]);
