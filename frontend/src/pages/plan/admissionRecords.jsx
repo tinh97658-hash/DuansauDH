@@ -634,7 +634,7 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
 
 
   const exportRecords = async () => {
-    const params = new URLSearchParams({ admissionStage: isStudyManagement ? "study-management" : isMastersList ? "learners" : "applications", pageSize: String(PAGE_SIZE) });
+    const params = new URLSearchParams({ admissionStage: isStudyManagement ? "study-management" : isMastersList ? "learners" : "applications", pageSize: "100" });
     if (year) params.set("academicYear", year);
     if (intakeRound) params.set("intakeRound", intakeRound);
     if (levelFilter !== "ALL") params.set("trainingLevel", levelFilter);
@@ -649,19 +649,72 @@ const AdmissionRecords = ({ mode = "applications", embedded = false }) => {
       const { data } = await axios.get(`${API_BASE_URL}/plan/admission-records?${params}`, { withCredentials: true });
       return data;
     });
-    const report = tableReport(isStudyManagement ? "Hồ sơ bảo lưu" : isMastersList ? "Danh sách học viên" : "Hồ sơ tuyển sinh", columns, allRows, (row, column) => {
+    const exportColumns = [
+      { key: "index", label: "STT" },
+      { key: "code", label: "Mã HV" },
+      ...(isMastersList ? [{ key: "groupCode", label: "Mã nhóm" }] : []),
+      { key: "lastName", label: "Họ đệm" },
+      { key: "firstName", label: "Tên" },
+      { key: "dob", label: "Ngày sinh" },
+      { key: "gender", label: "Giới tính" },
+      { key: "idCard", label: "Số CMND/CCCD" },
+      { key: "pob", label: "Nơi sinh" },
+      { key: "phone", label: "Điện thoại" },
+      { key: "email", label: "Email" },
+      { key: "trainingLevel", label: "Trình độ" },
+      { key: "major", label: "Chuyên ngành" },
+      { key: "academicYear", label: "Năm nhập học" },
+      { key: "intakeRound", label: "Đợt" },
+      { key: "status", label: "Trạng thái học" },
+      ...(isMastersList ? [{ key: "tuition", label: "Học phí nhập học" }] : []),
+      { key: "receiptType", label: "Hình thức nhận hồ sơ" },
+      { key: "profileCategory", label: "Loại hồ sơ" },
+      { key: "admissionDate", label: "Ngày nhập học" },
+      { key: "trainingModeGroup", label: "Nhóm hình thức đào tạo" },
+      { key: "trainingModeName", label: "Hình thức đào tạo" },
+      { key: "language", label: "Ngôn ngữ đào tạo" },
+      { key: "isExemptForeignLanguage", label: "Miễn Ngoại ngữ" },
+      { key: "nationality", label: "Quốc tịch" },
+      { key: "ethnicity", label: "Dân tộc" },
+      { key: "religion", label: "Tôn giáo" },
+      { key: "city", label: "Tỉnh / Thành phố" },
+      { key: "ward", label: "Phường / Xã / Địa chỉ" },
+      ...DOCUMENT_ITEMS.map((doc) => ({ key: `doc:${doc.key}`, label: doc.label })),
+      { key: "priorityObject", label: "Đối tượng ưu tiên" },
+      { key: "workplace", label: "Nơi làm việc" },
+      { key: "job", label: "Nghề nghiệp" },
+      { key: "supplementSubjectsCount", label: "Số môn học bổ sung" },
+      { key: "gradSchool", label: "Trường tốt nghiệp" },
+      { key: "gradDegreeType", label: "Hệ tốt nghiệp" },
+      { key: "gradYear", label: "Năm tốt nghiệp" },
+      { key: "gradMajor", label: "Chuyên ngành tốt nghiệp" },
+      { key: "gradClassification", label: "Loại tốt nghiệp" },
+      { key: "gpa", label: "Điểm TB tốt nghiệp" },
+      { key: "diplomaNumber", label: "Số hiệu văn bằng" },
+      { key: "registryBookNumber", label: "Số vào sổ gốc văn bằng" },
+      { key: "note", label: "Ghi chú" },
+    ];
+    const report = tableReport(isStudyManagement ? "Hồ sơ bảo lưu" : isMastersList ? "Danh sách học viên" : "Hồ sơ tuyển sinh", exportColumns, allRows, (row, column) => {
       if (column.key === "lastName") return personNameParts(row).familyAndMiddle;
       if (column.key === "firstName") return personNameParts(row).givenName;
       if (column.key === "major") return row.majorName || row.major?.name || majors.find(major => major.id === row.majorId)?.name || "—";
       if (column.key === "groupCode") return row.assignedGroup?.code || "—";
       if (column.key === "dob") return formatDate(row.dob);
+      if (column.key === "admissionDate") return formatDate(row.admissionDate);
       if (column.key === "gender") return row.gender || "Nam";
       if (column.key === "trainingLevel") return row.trainingLevel || "Thạc sĩ";
       if (column.key === "intakeRound") return row.intakeRound ? `Đợt ${row.intakeRound}` : "Chưa xác định đợt";
       if (column.key === "status") return (isStudyManagement ? studyManagementStatusLabel(row.studyStatus) : row.studyStatus) || "Nộp hồ sơ";
       if (column.key === "tuition") return row.extraData?.tuitionPayment?.paid ? "Đã nộp" : "Chưa nộp";
-      if (["code", "email", "idCard", "academicYear", "phone"].includes(column.key)) return row[column.key] || "—";
-      return row[column.key];
+      if (column.key === "profileCategory") return profileCategoryLabel(row.profileCategory) || "—";
+      if (column.key === "isExemptForeignLanguage") return row.isExemptForeignLanguage ? "Có" : "Không";
+      if (column.key.startsWith("doc:")) {
+        const docKey = column.key.slice(4);
+        return row.documents?.[docKey] ? "Có" : "";
+      }
+      if (column.key === "supplementSubjectsCount") return row.supplementSubjectsCount ?? 0;
+      const val = row[column.key];
+      return val !== null && val !== undefined && String(val).trim() !== "" ? val : "—";
     }, [["Năm", year || "Tất cả"], ["Đợt", intakeRound || "Tất cả"], ["Tìm kiếm", debouncedSearch || "Tất cả"], ["Phạm vi", `${allRows.length} hồ sơ phù hợp bộ lọc`]]);
     return { ...report, excelLayout: "single-table" };
   };
