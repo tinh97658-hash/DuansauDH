@@ -26,6 +26,7 @@ import ResizableTable from "../../components/ResizableTable";
 import ListPagination from "../../components/ListPagination";
 import { disciplineOptionLabel, disciplinesFromMajors, majorDisciplineId, majorsForDiscipline } from "../../utils/disciplineScope";
 import { personNameParts } from "../../utils/personName";
+import { formatDate } from "../../utils/dateFormat";
 import "./assignClassGroups.css";
 import { groupingMajorLabels } from "./groupingMajorLabels";
 
@@ -227,8 +228,25 @@ const AssignClassGroups = () => {
   }, [assignmentMode, dataReady, loading, error, searchParams, targetGroupId, targetGroups, setSearchParams, postCreateLoading, suppressAutoTarget]);
 
   const currentTargetGroup = targetGroups.find((g) => g.id === targetGroupId) || null;
+  const [targetGroupDetail, setTargetGroupDetail] = useState(null);
+  useEffect(() => {
+    if (!targetGroupId || !dataReady) {
+      setTargetGroupDetail(null);
+      return;
+    }
+    let cancelled = false;
+    axios.get(`${API_BASE_URL}/masters/class-groups/${targetGroupId}`, { withCredentials: true })
+      .then(({ data }) => {
+        if (!cancelled && data && data.id === targetGroupId) setTargetGroupDetail(data);
+      })
+      .catch(() => {
+        // Fall back to list payload if detail endpoint is unavailable (e.g. legacy mocks).
+      });
+    return () => { cancelled = true; };
+  }, [targetGroupId, dataReady, groups]);
+  const resolvedTargetGroup = targetGroupDetail?.id === targetGroupId ? targetGroupDetail : currentTargetGroup;
   const canEditTarget = canManageGroups && currentTargetGroup?.canEdit !== false;
-  const groupMembers = useMemo(() => (currentTargetGroup?.members || []).map((m) => normalizeClassGroupMember(m, currentTargetGroup)), [currentTargetGroup]);
+  const groupMembers = useMemo(() => (resolvedTargetGroup?.members || []).map((m) => normalizeClassGroupMember(m, resolvedTargetGroup)), [resolvedTargetGroup]);
   const maximumStudents = Number(currentTargetGroup?.maxStudents ?? 40);
   const currentMemberCount = Math.max(groupMembers.length, Number(currentTargetGroup?.memberCount || 0));
   const remainingCapacity = currentTargetGroup ? Math.max(0, maximumStudents - currentMemberCount) : 0;
@@ -754,7 +772,7 @@ const AssignClassGroups = () => {
                         <TableCell sx={{ fontFamily: "inherit", fontWeight: 600 }}><span className="assignment-code" title={m.code || ""}>{m.code || "-"}</span></TableCell>
                         <TableCell sx={{ fontWeight: 600 }}><span className="assignment-name" title={personNameParts(m).familyAndMiddle}>{personNameParts(m).familyAndMiddle}</span></TableCell>
                         <TableCell sx={{ fontWeight: 600 }}><span className="assignment-name" title={personNameParts(m).givenName}>{personNameParts(m).givenName}</span></TableCell>
-                        <TableCell className="assignment-nowrap" sx={{ fontSize: "0.8rem", color: "text.secondary" }}>{m.dob || "-"}</TableCell>
+                        <TableCell className="assignment-nowrap" sx={{ fontSize: "0.8rem", color: "text.secondary" }}>{formatDate(m.dob) || "-"}</TableCell>
                         <TableCell><TuitionStatus paid={m.tuitionPaid} /></TableCell>
                         <TableCell align="center" className="assignment-action">
                           <Tooltip title="Bỏ khỏi nhóm">
